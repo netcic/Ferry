@@ -41,7 +41,8 @@ public static class FirewallService
     {
         try
         {
-            var arguments = $"advfirewall firewall add rule name=\"{RuleName(port)}\" dir=in action=allow protocol=TCP localport={port} profile=private";
+            // 局域网常被 Windows 标记为“公用”网络，规则须覆盖所有配置文件才能生效。
+            var arguments = $"advfirewall firewall add rule name=\"{RuleName(port)}\" dir=in action=allow protocol=TCP localport={port} profile=any";
             var startInfo = new ProcessStartInfo("netsh", arguments)
             {
                 Verb = "runas",
