@@ -4,4 +4,7 @@
     <Project Path="src/LineGuard.Core/LineGuard.Core.csproj" />
     <Project Path="src/LineGuard.Server/LineGuard.Server.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LineGuard.Tests/LineGuard.Tests.csproj" />
+  </Folder>
 </Solution>
