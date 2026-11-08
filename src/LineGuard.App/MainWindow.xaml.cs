@@ -1,10 +1,12 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using LineGuard.Core;
 using LineGuard.Server;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -33,6 +35,13 @@ public sealed partial class MainWindow : Window
 
         Title = $"LineGuard · {ProductVersion}";
         AppWindow.Resize(new SizeInt32(1120, 840));
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            // 限制最小尺寸，避免窗口过窄时卡片内按钮与地址被挤压截断。
+            presenter.PreferredMinimumWidth = 960;
+            presenter.PreferredMinimumHeight = 640;
+        }
+        SetWindowIcon();
 
         _tray.Initialize(this, Title);
         _tray.OpenRequested += (_, _) => ShowFromTray();
@@ -63,6 +72,52 @@ public sealed partial class MainWindow : Window
         ErrorBar.Title = "启动失败";
         ErrorBar.Message = message;
         ErrorBar.IsOpen = true;
+    }
+
+    // 解包（非 MSIX）应用的窗口图标不会自动使用 exe 内嵌图标，需用 WM_SETICON 显式设置。
+    private void SetWindowIcon()
+    {
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        var path = Environment.ProcessPath;
+        if (hwnd == IntPtr.Zero || string.IsNullOrEmpty(path))
+        {
+            return;
+        }
+
+        var large = new IntPtr[1];
+        var small = new IntPtr[1];
+        if (ExtractIconEx(path, 0, large, small, 1) == 0)
+        {
+            return;
+        }
+
+        // 图标句柄随窗口生命周期存续，无需主动销毁。
+        if (large[0] != IntPtr.Zero)
+        {
+            SendMessage(hwnd, WM_SETICON, new IntPtr(1), large[0]);
+        }
+
+        if (small[0] != IntPtr.Zero)
+        {
+            SendMessage(hwnd, WM_SETICON, new IntPtr(0), small[0]);
+        }
+    }
+
+    private const int WM_SETICON = 0x0080;
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint ExtractIconEx(string lpszFile, int nIconIndex, IntPtr[] phiconLarge, IntPtr[] phiconSmall, uint nIcons);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    // 侧栏目前只有一个菜单项，点击后保持选中，避免出现无选中项的状态。
+    private void OnSidebarNavClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton button)
+        {
+            button.IsChecked = true;
+        }
     }
 
     private void OnHostStateChanged(object? sender, EventArgs e)
@@ -96,29 +151,22 @@ public sealed partial class MainWindow : Window
 
         PortText.Text = settings.Port.ToString();
 
-        var (statusText, detail, accent, badgeBg) = status switch
+        var (statusText, detail, accent) = status switch
         {
-            HostStatus.Running => ("运行中", "局域网设备已经可以访问，无需登录即可浏览、下载与上传。", ThemeBrush("SuccessBrush"), ThemeBrush("SuccessSubtleBg")),
-            HostStatus.Starting => ("启动中", "正在启动本地服务，请稍候。", ThemeBrush("TextSecondary"), ThemeBrush("SubtleBg")),
-            HostStatus.Stopping => ("停止中", "正在停止本地服务，请稍候。", ThemeBrush("TextSecondary"), ThemeBrush("SubtleBg")),
-            HostStatus.Faulted => ("启动失败", _host.LastError ?? "服务未能启动，请检查端口占用与存储目录权限。", ThemeBrush("DangerBrush"), ThemeBrush("DangerSubtleBg")),
-            _ => ("已停止", "服务当前未运行，局域网设备无法访问。", ThemeBrush("TextSecondary"), ThemeBrush("SubtleBg"))
+            HostStatus.Running => ("运行中", "局域网设备已经可以访问，无需登录即可浏览、下载与上传。", ThemeBrush("SuccessBrush")),
+            HostStatus.Starting => ("启动中", "正在启动本地服务，请稍候。", ThemeBrush("TextSecondary")),
+            HostStatus.Stopping => ("停止中", "正在停止本地服务，请稍候。", ThemeBrush("TextSecondary")),
+            HostStatus.Faulted => ("启动失败", _host.LastError ?? "服务未能启动，请检查端口占用与存储目录权限。", ThemeBrush("DangerBrush")),
+            _ => ("已停止", "服务当前未运行，局域网设备无法访问。", ThemeBrush("TextSecondary"))
         };
 
-        HeaderStatusText.Text = statusText;
         StatusText.Text = statusText;
         StatusDetail.Text = detail;
 
         if (accent is not null)
         {
             StatusDot.Fill = accent;
-            HeaderStatusDot.Fill = accent;
             StatusText.Foreground = accent;
-        }
-
-        if (badgeBg is not null)
-        {
-            StatusBadge.Background = badgeBg;
         }
 
         SetBusyPulse(busy);
@@ -261,21 +309,18 @@ public sealed partial class MainWindow : Window
             }
 
             var storyboard = new Storyboard();
-            foreach (var dot in new[] { StatusDot, HeaderStatusDot })
+            var animation = new DoubleAnimation
             {
-                var animation = new DoubleAnimation
-                {
-                    From = 1.0,
-                    To = 0.2,
-                    Duration = new Duration(TimeSpan.FromMilliseconds(650)),
-                    AutoReverse = true,
-                    RepeatBehavior = RepeatBehavior.Forever,
-                    EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
-                };
-                Storyboard.SetTarget(animation, dot);
-                Storyboard.SetTargetProperty(animation, nameof(UIElement.Opacity));
-                storyboard.Children.Add(animation);
-            }
+                From = 1.0,
+                To = 0.2,
+                Duration = new Duration(TimeSpan.FromMilliseconds(650)),
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+            };
+            Storyboard.SetTarget(animation, StatusDot);
+            Storyboard.SetTargetProperty(animation, nameof(UIElement.Opacity));
+            storyboard.Children.Add(animation);
 
             storyboard.Begin();
             _busyPulse = storyboard;
@@ -285,7 +330,6 @@ public sealed partial class MainWindow : Window
             _busyPulse?.Stop();
             _busyPulse = null;
             StatusDot.Opacity = 1;
-            HeaderStatusDot.Opacity = 1;
         }
     }
 
@@ -326,7 +370,7 @@ public sealed partial class MainWindow : Window
         {
             Text = url,
             FontFamily = new FontFamily("Cascadia Code, Consolas, monospace"),
-            FontSize = 13,
+            FontSize = 12,
             IsTextSelectionEnabled = true,
             TextWrapping = TextWrapping.Wrap
         };

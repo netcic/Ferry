@@ -10,30 +10,52 @@
 
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="AppBg" Color="#F3F4F6" />
+                    <LinearGradientBrush x:Key="AppBg" StartPoint="0,0" EndPoint="0.4,1">
+                        <GradientStop Offset="0" Color="#EDF9FA" />
+                        <GradientStop Offset="1" Color="#DEEFF3" />
+                    </LinearGradientBrush>
                     <SolidColorBrush x:Key="CardBg" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="CardBorder" Color="#E2E4E8" />
-                    <SolidColorBrush x:Key="TextPrimary" Color="#1B1B1B" />
-                    <SolidColorBrush x:Key="TextSecondary" Color="#5F6368" />
-                    <SolidColorBrush x:Key="SubtleBg" Color="#F8F9FB" />
-                    <SolidColorBrush x:Key="AccentBrush" Color="#0F6CBD" />
-                    <SolidColorBrush x:Key="SuccessBrush" Color="#10893E" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#00000000" />
+                    <SolidColorBrush x:Key="DividerBrush" Color="#E3EFF2" />
+                    <SolidColorBrush x:Key="TextPrimary" Color="#17242B" />
+                    <SolidColorBrush x:Key="TextSecondary" Color="#6E868F" />
+                    <SolidColorBrush x:Key="SubtleBg" Color="#E2EFF1" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#0F8FA8" />
+                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#0C7D93" />
+                    <SolidColorBrush x:Key="AccentPressedBrush" Color="#0A6C80" />
+                    <SolidColorBrush x:Key="AccentSubtleBg" Color="#D9EEF2" />
+                    <SolidColorBrush x:Key="AccentSubtleHoverBg" Color="#C6E6EC" />
+                    <SolidColorBrush x:Key="SecondaryAccentBrush" Color="#A78BDB" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#0E7A3D" />
+                    <SolidColorBrush x:Key="SuccessSubtleBg" Color="#E2F4E8" />
                     <SolidColorBrush x:Key="DangerBrush" Color="#C42B1C" />
-                    <SolidColorBrush x:Key="SuccessSubtleBg" Color="#1A10893E" />
-                    <SolidColorBrush x:Key="DangerSubtleBg" Color="#1AC42B1C" />
+                    <SolidColorBrush x:Key="DangerSubtleBg" Color="#FBEBE9" />
+                    <SolidColorBrush x:Key="WarningBrush" Color="#96590A" />
+                    <SolidColorBrush x:Key="WarningSubtleBg" Color="#FCF2E2" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="AppBg" Color="#1B1C1E" />
-                    <SolidColorBrush x:Key="CardBg" Color="#252629" />
-                    <SolidColorBrush x:Key="CardBorder" Color="#3A3B3E" />
-                    <SolidColorBrush x:Key="TextPrimary" Color="#F3F3F3" />
-                    <SolidColorBrush x:Key="TextSecondary" Color="#A6A8AB" />
-                    <SolidColorBrush x:Key="SubtleBg" Color="#2B2C2F" />
-                    <SolidColorBrush x:Key="AccentBrush" Color="#4F9CF9" />
-                    <SolidColorBrush x:Key="SuccessBrush" Color="#5FD68A" />
-                    <SolidColorBrush x:Key="DangerBrush" Color="#FF6B5F" />
-                    <SolidColorBrush x:Key="SuccessSubtleBg" Color="#295FD68A" />
-                    <SolidColorBrush x:Key="DangerSubtleBg" Color="#29FF6B5F" />
+                    <LinearGradientBrush x:Key="AppBg" StartPoint="0,0" EndPoint="0.4,1">
+                        <GradientStop Offset="0" Color="#162429" />
+                        <GradientStop Offset="1" Color="#101B1E" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="CardBg" Color="#1C2A2E" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#2A3B40" />
+                    <SolidColorBrush x:Key="DividerBrush" Color="#2A3B40" />
+                    <SolidColorBrush x:Key="TextPrimary" Color="#E9F2F4" />
+                    <SolidColorBrush x:Key="TextSecondary" Color="#93AAB2" />
+                    <SolidColorBrush x:Key="SubtleBg" Color="#23353A" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#48C6DC" />
+                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#63D3E6" />
+                    <SolidColorBrush x:Key="AccentPressedBrush" Color="#35B3C8" />
+                    <SolidColorBrush x:Key="AccentSubtleBg" Color="#173F49" />
+                    <SolidColorBrush x:Key="AccentSubtleHoverBg" Color="#1D4B57" />
+                    <SolidColorBrush x:Key="SecondaryAccentBrush" Color="#B9A3EC" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#4EC97E" />
+                    <SolidColorBrush x:Key="SuccessSubtleBg" Color="#14311F" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#FF7B6B" />
+                    <SolidColorBrush x:Key="DangerSubtleBg" Color="#3A2120" />
+                    <SolidColorBrush x:Key="WarningBrush" Color="#E5A94D" />
+                    <SolidColorBrush x:Key="WarningSubtleBg" Color="#33260F" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 
@@ -41,20 +63,90 @@
                 <Setter Property="Background" Value="{ThemeResource CardBg}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource CardBorder}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="Padding" Value="20" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Padding" Value="24" />
             </Style>
 
             <Style x:Key="SectionLabel" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="CharacterSpacing" Value="20" />
                 <Setter Property="Foreground" Value="{ThemeResource TextSecondary}" />
-                <Setter Property="Margin" Value="0,0,0,4" />
+                <Setter Property="Margin" Value="0,0,0,2" />
+            </Style>
+
+            <Style x:Key="CardHeading" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{ThemeResource TextPrimary}" />
             </Style>
 
             <Style x:Key="Hint" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="12" />
+                <Setter Property="LineHeight" Value="18" />
                 <Setter Property="Foreground" Value="{ThemeResource TextSecondary}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <Style x:Key="DataValue" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="LineHeight" Value="19" />
+                <Setter Property="Foreground" Value="{ThemeResource TextPrimary}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <Style x:Key="PrimaryButton" TargetType="Button">
+                <Setter Property="Background" Value="{ThemeResource AccentBrush}" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16,7" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border
+                                x:Name="Root"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    x:Name="Presenter"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Content="{TemplateBinding Content}"
+                                    FontSize="{TemplateBinding FontSize}"
+                                    FontWeight="{TemplateBinding FontWeight}"
+                                    Foreground="{TemplateBinding Foreground}" />
+                            </Border>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{ThemeResource AccentHoverBrush}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{ThemeResource AccentPressedBrush}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Opacity" Value="0.45" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="SecondaryButton" TargetType="Button">
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="14,7" />
             </Style>
         </ResourceDictionary>
     </Application.Resources>

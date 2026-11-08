@@ -4,80 +4,90 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="LineGuard">
     <Grid x:Name="RootGrid" Background="{ThemeResource AppBg}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+        <Grid.Resources>
+            <Style x:Key="SidebarNavItem" TargetType="ToggleButton">
+                <Setter Property="Background" Value="{ThemeResource SubtleBg}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextPrimary}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Padding" Value="12,10" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border
+                                x:Name="Root"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                                <ContentPresenter
+                                    x:Name="Presenter"
+                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="Center"
+                                    Content="{TemplateBinding Content}"
+                                    FontSize="{TemplateBinding FontSize}"
+                                    FontWeight="{TemplateBinding FontWeight}"
+                                    Foreground="{TemplateBinding Foreground}" />
+                            </Border>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{ThemeResource AccentSubtleHoverBg}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{ThemeResource AccentSubtleBg}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Opacity" Value="0.5" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </Grid.Resources>
 
-        <Border
-            Grid.Row="0"
-            Padding="28,14"
-            Background="{ThemeResource CardBg}"
-            BorderBrush="{ThemeResource CardBorder}"
-            BorderThickness="0,0,0,1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="176" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
 
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <Border
-                        Width="40"
-                        Height="40"
-                        Background="{ThemeResource AccentBrush}"
-                        CornerRadius="10">
-                        <TextBlock
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            FontSize="15"
-                            FontWeight="Bold"
-                            Foreground="White"
-                            Text="LG" />
-                    </Border>
-                    <StackPanel VerticalAlignment="Center" Spacing="1">
-                        <TextBlock
-                            FontSize="20"
-                            FontWeight="SemiBold"
-                            Foreground="{ThemeResource TextPrimary}"
-                            Text="LineGuard" />
-                        <TextBlock Style="{StaticResource Hint}" Text="局域网文件服务" />
-                    </StackPanel>
+        <StackPanel
+            Grid.Column="0"
+            Padding="12,18"
+            Spacing="4">
+            <ToggleButton
+                x:Name="SidebarNavButton"
+                Click="OnSidebarNavClick"
+                IsChecked="True"
+                Style="{StaticResource SidebarNavItem}">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <FontIcon
+                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                        FontSize="16"
+                        Glyph="&#xE774;" />
+                    <TextBlock VerticalAlignment="Center" Text="局域网文件服务" />
                 </StackPanel>
+            </ToggleButton>
+        </StackPanel>
 
-                <Border
-                    Grid.Column="2"
-                    Padding="12,6"
-                    VerticalAlignment="Center"
-                    Background="{ThemeResource SubtleBg}"
-                    BorderBrush="{ThemeResource CardBorder}"
-                    BorderThickness="1"
-                    CornerRadius="999">
-                    <StackPanel Orientation="Horizontal" Spacing="7">
-                        <Ellipse
-                            x:Name="HeaderStatusDot"
-                            Width="8"
-                            Height="8"
-                            VerticalAlignment="Center"
-                            Fill="{ThemeResource TextSecondary}" />
-                        <TextBlock
-                            x:Name="HeaderStatusText"
-                            FontSize="12"
-                            FontWeight="SemiBold"
-                            Foreground="{ThemeResource TextPrimary}"
-                            Text="启动中" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-        </Border>
-
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel
-                MaxWidth="1000"
-                Padding="28,20,28,28"
+                MaxWidth="980"
+                Padding="28,24,28,32"
                 HorizontalAlignment="Center"
-                Spacing="14">
+                Spacing="18">
 
                 <InfoBar
                     x:Name="ErrorBar"
@@ -97,130 +107,131 @@
                         <Button
                             x:Name="FirewallFixButton"
                             Click="OnAddFirewallRuleClick"
-                            Content="添加放行规则" />
+                            Content="添加放行规则"
+                            Style="{StaticResource SecondaryButton}" />
                     </InfoBar.ActionButton>
                 </InfoBar>
 
-                <Border
-                    x:Name="FirstRunCard"
-                    Style="{StaticResource Card}"
-                    BorderBrush="{ThemeResource AccentBrush}">
-                    <StackPanel Spacing="8">
-                        <TextBlock
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Foreground="{ThemeResource TextPrimary}"
-                            Text="首次使用：设置管理员" />
+                <Border x:Name="FirstRunCard" Style="{StaticResource Card}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Style="{StaticResource CardHeading}" Text="首次使用：设置管理员" />
                         <TextBlock
                             Style="{StaticResource Hint}"
                             Text="点击“打开网页”，在本机浏览器中设置管理员密码。局域网设备无需登录即可下载与上传，只有管理员才能删除和修改文件。" />
-                        <Button
-                            HorizontalAlignment="Left"
-                            Click="OnOpenWebClick"
-                            Content="打开设置页面"
-                            Style="{StaticResource AccentButtonStyle}" />
                     </StackPanel>
                 </Border>
 
-                <Grid ColumnSpacing="14">
+                <Grid ColumnSpacing="18">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="7*" />
-                        <ColumnDefinition Width="5*" />
+                        <ColumnDefinition Width="6*" />
+                        <ColumnDefinition Width="6*" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Style="{StaticResource Card}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                    <Border
+                        Grid.Column="0"
+                        BorderBrush="{ThemeResource AccentBrush}"
+                        BorderThickness="0,0,0,3"
+                        Style="{StaticResource Card}">
+                        <StackPanel Spacing="16">
+                            <Grid ColumnSpacing="20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                            <StackPanel Spacing="8">
-                                <TextBlock Style="{StaticResource SectionLabel}" Text="服务状态" />
-                                <Border
-                                    x:Name="StatusBadge"
-                                    Padding="14,7"
-                                    HorizontalAlignment="Left"
-                                    Background="{ThemeResource SubtleBg}"
-                                    CornerRadius="8">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Style="{StaticResource SectionLabel}" Text="服务状态" />
                                     <StackPanel Orientation="Horizontal" Spacing="10">
                                         <Ellipse
                                             x:Name="StatusDot"
-                                            Width="10"
-                                            Height="10"
+                                            Width="11"
+                                            Height="11"
                                             VerticalAlignment="Center"
                                             Fill="{ThemeResource TextSecondary}" />
                                         <TextBlock
                                             x:Name="StatusText"
-                                            FontSize="22"
-                                            FontWeight="SemiBold"
+                                            FontSize="26"
+                                            FontWeight="Bold"
                                             Foreground="{ThemeResource TextPrimary}"
                                             Text="启动中" />
                                     </StackPanel>
-                                </Border>
-                                <TextBlock
-                                    x:Name="StatusDetail"
-                                    MaxWidth="360"
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource Hint}" />
-                                <StackPanel Margin="0,6,0,0" Orientation="Horizontal" Spacing="8">
-                                    <Button
-                                        x:Name="StartStopButton"
-                                        Click="OnStartStopClick"
-                                        Content="停止服务"
-                                        Style="{StaticResource AccentButtonStyle}" />
-                                    <Button
-                                        x:Name="OpenWebButton"
-                                        Click="OnOpenWebClick"
-                                        Content="打开网页" />
-                                    <Button
-                                        x:Name="CopyAddressButton"
-                                        Click="OnCopyAddressClick"
-                                        Content="复制地址" />
+                                    <TextBlock
+                                        x:Name="StatusDetail"
+                                        MaxWidth="360"
+                                        HorizontalAlignment="Left"
+                                        Style="{StaticResource Hint}" />
                                 </StackPanel>
-                            </StackPanel>
 
-                            <Border
-                                Grid.Column="1"
-                                Width="110"
-                                Margin="16,0,0,0"
-                                Padding="8"
-                                VerticalAlignment="Center"
-                                Background="{ThemeResource SubtleBg}"
-                                BorderBrush="{ThemeResource CardBorder}"
-                                BorderThickness="1"
-                                CornerRadius="8">
-                                <StackPanel VerticalAlignment="Center" Spacing="2">
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        Style="{StaticResource SectionLabel}"
-                                        Text="端口" />
-                                    <TextBlock
-                                        x:Name="PortText"
-                                        HorizontalAlignment="Center"
-                                        FontSize="28"
-                                        FontWeight="Bold"
-                                        Foreground="{ThemeResource TextPrimary}"
-                                        Text="8109" />
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        Style="{StaticResource Hint}"
-                                        Text="HTTP · 局域网" />
-                                </StackPanel>
-                            </Border>
-                        </Grid>
+                                <Border
+                                    Grid.Column="1"
+                                    Padding="18,2,0,2"
+                                    VerticalAlignment="Center"
+                                    BorderBrush="{ThemeResource DividerBrush}"
+                                    BorderThickness="1,0,0,0">
+                                    <StackPanel MinWidth="96" Spacing="2">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            Style="{StaticResource SectionLabel}"
+                                            Text="端口" />
+                                        <TextBlock
+                                            x:Name="PortText"
+                                            HorizontalAlignment="Center"
+                                            FontSize="34"
+                                            FontWeight="Bold"
+                                            Foreground="{ThemeResource TextPrimary}"
+                                            Text="8109" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            Style="{StaticResource Hint}"
+                                            Text="HTTP · 局域网" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    x:Name="StartStopButton"
+                                    HorizontalAlignment="Stretch"
+                                    Click="OnStartStopClick"
+                                    Content="停止服务"
+                                    Style="{StaticResource PrimaryButton}" />
+                                <Button
+                                    x:Name="OpenWebButton"
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Stretch"
+                                    Click="OnOpenWebClick"
+                                    Content="打开网页"
+                                    Style="{StaticResource SecondaryButton}" />
+                                <Button
+                                    x:Name="CopyAddressButton"
+                                    Grid.Column="2"
+                                    HorizontalAlignment="Stretch"
+                                    Click="OnCopyAddressClick"
+                                    Content="复制地址"
+                                    Style="{StaticResource SecondaryButton}" />
+                            </Grid>
+                        </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="1" Style="{StaticResource Card}">
-                        <Grid ColumnSpacing="14">
+                    <Border
+                        Grid.Column="1"
+                        BorderBrush="{ThemeResource SecondaryAccentBrush}"
+                        BorderThickness="0,0,0,3"
+                        Style="{StaticResource Card}">
+                        <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Spacing="8">
+                            <StackPanel Spacing="10">
                                 <TextBlock Style="{StaticResource SectionLabel}" Text="访问地址" />
-                                <StackPanel x:Name="AddressList" Spacing="8" />
+                                <StackPanel x:Name="AddressList" Spacing="10" />
                                 <TextBlock
                                     Style="{StaticResource Hint}"
                                     Text="同一局域网内的设备可直接访问，无需登录即可浏览、下载与上传。" />
@@ -230,14 +241,14 @@
                                 x:Name="QrPanel"
                                 Grid.Column="1"
                                 VerticalAlignment="Center"
-                                Spacing="6">
+                                Spacing="8">
                                 <Border
                                     Padding="6"
                                     Background="White"
-                                    BorderBrush="{ThemeResource CardBorder}"
+                                    BorderBrush="{ThemeResource DividerBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="8">
-                                    <Image x:Name="QrImage" Width="112" Height="112" />
+                                    CornerRadius="10">
+                                    <Image x:Name="QrImage" Width="88" Height="88" />
                                 </Border>
                                 <TextBlock
                                     HorizontalAlignment="Center"
@@ -248,7 +259,7 @@
                     </Border>
                 </Grid>
 
-                <Grid ColumnSpacing="14">
+                <Grid ColumnSpacing="18">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="5*" />
                         <ColumnDefinition Width="7*" />
@@ -257,33 +268,54 @@
                     <Border Grid.Column="0" Style="{StaticResource Card}">
                         <StackPanel Spacing="12">
                             <TextBlock Style="{StaticResource SectionLabel}" Text="存储与权限" />
-                            <StackPanel Spacing="2">
+
+                            <StackPanel Spacing="3">
                                 <TextBlock Style="{StaticResource Hint}" Text="存储根目录" />
                                 <TextBlock
                                     x:Name="StorageText"
                                     IsTextSelectionEnabled="True"
-                                    FontSize="13"
-                                    Foreground="{ThemeResource TextPrimary}"
-                                    TextWrapping="Wrap" />
+                                    Style="{StaticResource DataValue}" />
                             </StackPanel>
-                            <StackPanel Spacing="2">
+
+                            <Border Height="1" Background="{ThemeResource DividerBrush}" />
+
+                            <StackPanel Spacing="3">
                                 <TextBlock Style="{StaticResource Hint}" Text="匿名上传" />
                                 <TextBlock
                                     x:Name="PermissionText"
-                                    FontSize="13"
-                                    Foreground="{ThemeResource TextPrimary}"
-                                    TextWrapping="Wrap" />
+                                    Style="{StaticResource DataValue}" />
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Click="OnOpenStorageClick" Content="打开存储文件夹" />
-                                <Button Click="OnOpenConfigClick" Content="打开配置目录" />
-                            </StackPanel>
+
+                            <Border Height="1" Background="{ThemeResource DividerBrush}" />
+
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button
+                                    Padding="12,6"
+                                    HorizontalAlignment="Stretch"
+                                    Click="OnOpenStorageClick"
+                                    Content="打开存储文件夹"
+                                    FontSize="12"
+                                    Style="{StaticResource SecondaryButton}" />
+                                <Button
+                                    Grid.Column="1"
+                                    Padding="12,6"
+                                    HorizontalAlignment="Stretch"
+                                    Click="OnOpenConfigClick"
+                                    Content="打开配置目录"
+                                    FontSize="12"
+                                    Style="{StaticResource SecondaryButton}" />
+                            </Grid>
                         </StackPanel>
                     </Border>
 
                     <Border Grid.Column="1" Style="{StaticResource Card}">
-                        <StackPanel Spacing="12">
+                        <StackPanel Spacing="14">
                             <TextBlock Style="{StaticResource SectionLabel}" Text="运行设置" />
+
                             <ToggleSwitch
                                 x:Name="AutoStartSwitch"
                                 Toggled="OnAutoStartToggled"
@@ -291,7 +323,7 @@
                                 OffContent="登录 Windows 后自动启动并常驻托盘"
                                 OnContent="登录 Windows 后自动启动并常驻托盘" />
 
-                            <Grid ColumnSpacing="12" RowSpacing="10">
+                            <Grid ColumnSpacing="12" RowSpacing="12">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
@@ -321,7 +353,8 @@
                                         <Button
                                             Grid.Column="1"
                                             Click="OnBrowseStorageClick"
-                                            Content="浏览…" />
+                                            Content="浏览…"
+                                            Style="{StaticResource SecondaryButton}" />
                                     </Grid>
                                 </StackPanel>
 
@@ -334,7 +367,7 @@
                                         x:Name="ApplySettingsButton"
                                         Click="OnApplySettingsClick"
                                         Content="保存并应用"
-                                        Style="{StaticResource AccentButtonStyle}" />
+                                        Style="{StaticResource PrimaryButton}" />
                                     <TextBlock
                                         x:Name="SettingsHint"
                                         VerticalAlignment="Center"
