@@ -2,11 +2,14 @@
 # 为 LineGuard.exe 应用自签名代码签名证书。
 # - 无证书时自动创建 CN=LineGuard 自签名证书（RSA 2048 / SHA256 / 5 年）
 # - 自动定位 signtool.exe（Windows Kits 或 NuGet 的 Microsoft.Windows.SDK.BuildTools）
+# - 默认附加 RFC3161 时间戳（证书过期后签名仍有效），多服务器自动回退；-NoTimestamp 可跳过
 # - -InstallRoot：将证书导入 CurrentUser\Root 与 TrustedPublisher，使本机信任该签名
 [CmdletBinding()]
 param(
     [string]$ExePath,
     [string]$Subject = "CN=LineGuard",
+    [string[]]$TimestampServer = @('http://timestamp.digicert.com', 'http://timestamp.sectigo.com'),
+    [switch]$NoTimestamp,
     [switch]$InstallRoot
 )
 
@@ -45,11 +48,31 @@ if (-not $cert) {
 }
 Write-Host "证书: $($cert.Subject) [$($cert.Thumbprint)] 有效期至 $($cert.NotAfter.ToString('yyyy-MM-dd'))"
 
-& $signtool sign /fd SHA256 /sha1 $cert.Thumbprint /d "LineGuard" $ExePath | Out-Host
-if ($LASTEXITCODE -ne 0) { throw "signtool 签名失败 (exit $LASTEXITCODE)" }
+$signed = $false
+if ($NoTimestamp) {
+    & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint /d "LineGuard" $ExePath | Out-Host
+    if ($LASTEXITCODE -eq 0) { $signed = $true }
+}
+else {
+    foreach ($server in $TimestampServer) {
+        Write-Host "时间戳服务器: $server"
+        & $signtool sign /fd SHA256 /td SHA256 /tr $server /sha1 $cert.Thumbprint /d "LineGuard" $ExePath | Out-Host
+        if ($LASTEXITCODE -eq 0) { $signed = $true; break }
+        Write-Warning "通过 $server 签名失败，尝试下一个时间戳服务器..."
+    }
+}
+if (-not $signed) {
+    throw "signtool 签名失败。若是时间戳服务器不可达，可加 -NoTimestamp 跳过时间戳（证书过期后签名将失效）。"
+}
 
 $sig = Get-AuthenticodeSignature $ExePath
 Write-Host "签名状态: $($sig.Status) - $($sig.StatusMessage)"
+if ($sig.TimeStamperCertificate) {
+    Write-Host "时间戳副署: $($sig.TimeStamperCertificate.Subject)"
+}
+elseif (-not $NoTimestamp) {
+    Write-Warning "未检测到时间戳副署。"
+}
 
 if ($InstallRoot) {
     $cerFile = Join-Path $env:TEMP "LineGuard-CodeSign.cer"

@@ -6,6 +6,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
 using QRCoder;
 using Windows.ApplicationModel.DataTransfer;
@@ -23,13 +24,14 @@ public sealed partial class MainWindow : Window
     private bool _syncingSettings;
     private string? _qrUrl;
     private bool _firewallKnown;
+    private Storyboard? _busyPulse;
 
     public MainWindow(LineGuardHost host)
     {
         _host = host;
         InitializeComponent();
 
-        Title = $"LineGuard · {host.Settings.Port}";
+        Title = $"LineGuard · {ProductVersion}";
         AppWindow.Resize(new SizeInt32(1120, 840));
 
         _tray.Initialize(this, Title);
@@ -93,21 +95,33 @@ public sealed partial class MainWindow : Window
         var busy = status is HostStatus.Starting or HostStatus.Stopping;
 
         PortText.Text = settings.Port.ToString();
-        FooterText.Text = $"LineGuard {ProductVersion} · 端口 {settings.Port}";
 
-        var (statusText, detail, dotBrush) = status switch
+        var (statusText, detail, accent, badgeBg) = status switch
         {
-            HostStatus.Running => ("运行中", "局域网设备已经可以访问，无需登录即可浏览、下载与上传。", ThemeBrush("SuccessBrush")),
-            HostStatus.Starting => ("启动中", "正在启动本地服务，请稍候。", ThemeBrush("TextSecondary")),
-            HostStatus.Stopping => ("停止中", "正在停止本地服务，请稍候。", ThemeBrush("TextSecondary")),
-            HostStatus.Faulted => ("启动失败", _host.LastError ?? "服务未能启动，请检查端口占用与存储目录权限。", ThemeBrush("DangerBrush")),
-            _ => ("已停止", "服务当前未运行，局域网设备无法访问。", ThemeBrush("TextSecondary"))
+            HostStatus.Running => ("运行中", "局域网设备已经可以访问，无需登录即可浏览、下载与上传。", ThemeBrush("SuccessBrush"), ThemeBrush("SuccessSubtleBg")),
+            HostStatus.Starting => ("启动中", "正在启动本地服务，请稍候。", ThemeBrush("TextSecondary"), ThemeBrush("SubtleBg")),
+            HostStatus.Stopping => ("停止中", "正在停止本地服务，请稍候。", ThemeBrush("TextSecondary"), ThemeBrush("SubtleBg")),
+            HostStatus.Faulted => ("启动失败", _host.LastError ?? "服务未能启动，请检查端口占用与存储目录权限。", ThemeBrush("DangerBrush"), ThemeBrush("DangerSubtleBg")),
+            _ => ("已停止", "服务当前未运行，局域网设备无法访问。", ThemeBrush("TextSecondary"), ThemeBrush("SubtleBg"))
         };
 
         HeaderStatusText.Text = statusText;
         StatusText.Text = statusText;
         StatusDetail.Text = detail;
-        StatusDot.Fill = dotBrush ?? StatusDot.Fill;
+
+        if (accent is not null)
+        {
+            StatusDot.Fill = accent;
+            HeaderStatusDot.Fill = accent;
+            StatusText.Foreground = accent;
+        }
+
+        if (badgeBg is not null)
+        {
+            StatusBadge.Background = badgeBg;
+        }
+
+        SetBusyPulse(busy);
 
         StartStopButton.Content = running ? "停止服务" : "启动服务";
         StartStopButton.IsEnabled = !busy;
@@ -235,6 +249,44 @@ public sealed partial class MainWindow : Window
 
         _firewallKnown = true;
         _ = CheckFirewallAsync();
+    }
+
+    private void SetBusyPulse(bool enable)
+    {
+        if (enable)
+        {
+            if (_busyPulse is not null)
+            {
+                return;
+            }
+
+            var storyboard = new Storyboard();
+            foreach (var dot in new[] { StatusDot, HeaderStatusDot })
+            {
+                var animation = new DoubleAnimation
+                {
+                    From = 1.0,
+                    To = 0.2,
+                    Duration = new Duration(TimeSpan.FromMilliseconds(650)),
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever,
+                    EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+                };
+                Storyboard.SetTarget(animation, dot);
+                Storyboard.SetTargetProperty(animation, nameof(UIElement.Opacity));
+                storyboard.Children.Add(animation);
+            }
+
+            storyboard.Begin();
+            _busyPulse = storyboard;
+        }
+        else
+        {
+            _busyPulse?.Stop();
+            _busyPulse = null;
+            StatusDot.Opacity = 1;
+            HeaderStatusDot.Opacity = 1;
+        }
     }
 
     private async Task CheckFirewallAsync()
@@ -486,15 +538,9 @@ public sealed partial class MainWindow : Window
             settings.StorageRoot = storage;
             await _host.SaveSettingsAsync();
 
-            if (portChanged)
+            if (portChanged && (_host.IsRunning || _host.Status == HostStatus.Faulted))
             {
-                Title = $"LineGuard · {port}";
-                _tray.SetToolTip(Title);
-
-                if (_host.IsRunning || _host.Status == HostStatus.Faulted)
-                {
-                    await _host.RestartAsync();
-                }
+                await _host.RestartAsync();
             }
 
             SettingsHint.Text = portChanged && _host.Status == HostStatus.Faulted
@@ -553,6 +599,7 @@ public sealed partial class MainWindow : Window
     private void OnWindowClosed(object sender, WindowEventArgs args)
     {
         _closed = true;
+        SetBusyPulse(false);
         _host.StateChanged -= OnHostStateChanged;
         _tray.Dispose();
 
