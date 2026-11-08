@@ -1,0 +1,57 @@
+<Application
+    x:Class="LineGuard.App.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBg" Color="#F3F4F6" />
+                    <SolidColorBrush x:Key="CardBg" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#E2E4E8" />
+                    <SolidColorBrush x:Key="TextPrimary" Color="#1B1B1B" />
+                    <SolidColorBrush x:Key="TextSecondary" Color="#5F6368" />
+                    <SolidColorBrush x:Key="SubtleBg" Color="#F8F9FB" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#0F6CBD" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#10893E" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#C42B1C" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBg" Color="#1B1C1E" />
+                    <SolidColorBrush x:Key="CardBg" Color="#252629" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#3A3B3E" />
+                    <SolidColorBrush x:Key="TextPrimary" Color="#F3F3F3" />
+                    <SolidColorBrush x:Key="TextSecondary" Color="#A6A8AB" />
+                    <SolidColorBrush x:Key="SubtleBg" Color="#2B2C2F" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#4F9CF9" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#5FD68A" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#FF6B5F" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBg}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Padding" Value="20" />
+            </Style>
+
+            <Style x:Key="SectionLabel" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource TextSecondary}" />
+                <Setter Property="Margin" Value="0,0,0,4" />
+            </Style>
+
+            <Style x:Key="Hint" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource TextSecondary}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

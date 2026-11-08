@@ -1,0 +1,30 @@
+# Build output
+bin/
+obj/
+publish/
+artifacts/
+*.binlog
+TestResults/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Logs & local runtime state
+*.log
+*.tmp
+.lineguard/
+appsettings.Local.json
+
+# OS / tooling
+Thumbs.db
+.DS_Store
+.screenshots/

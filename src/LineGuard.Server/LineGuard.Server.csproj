@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LineGuard.Server</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\LineGuard.Core\LineGuard.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="wwwroot\index.html" LogicalName="wwwroot/index.html" />
+    <EmbeddedResource Include="wwwroot\app.css" LogicalName="wwwroot/app.css" />
+    <EmbeddedResource Include="wwwroot\app.js" LogicalName="wwwroot/app.js" />
+  </ItemGroup>
+</Project>
