@@ -1,0 +1,29 @@
+[package]
+name = "ferry-desktop"
+version = "0.2.2"
+description = "Ferry desktop shell (Tauri 2, in-process Rust services)"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+tokio-util = "0.7"
+chrono = { version = "0.4", features = ["serde"] }
+ferry-server = { path = "../ferry-server" }
+
+[features]
+# 打包用：启用内嵌资源协议，否则 Tauri 会按 dev 模式加载 devUrl
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+panic = "abort"

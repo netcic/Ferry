@@ -1,13 +1,13 @@
 ﻿# Sign-LineGuard.ps1
-# 为 LineGuard.exe 应用自签名代码签名证书。
-# - 无证书时自动创建 CN=LineGuard 自签名证书（RSA 2048 / SHA256 / 5 年）
+# 为 Ferry（飞递）安装包与可执行文件应用自签名代码签名证书。
+# - 无证书时自动创建 CN=Ferry 自签名证书（RSA 2048 / SHA256 / 5 年）
 # - 自动定位 signtool.exe（Windows Kits 或 NuGet 的 Microsoft.Windows.SDK.BuildTools）
 # - 默认附加 RFC3161 时间戳（证书过期后签名仍有效），多服务器自动回退；-NoTimestamp 可跳过
 # - -InstallRoot：将证书导入 CurrentUser\Root 与 TrustedPublisher，使本机信任该签名
 [CmdletBinding()]
 param(
     [string]$ExePath,
-    [string]$Subject = "CN=LineGuard",
+    [string]$Subject = "CN=Ferry",
     [string[]]$TimestampServer = @('http://timestamp.digicert.com', 'http://timestamp.sectigo.com'),
     [switch]$NoTimestamp,
     [switch]$InstallRoot
@@ -16,7 +16,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if (-not $ExePath) {
-    $ExePath = Join-Path $PSScriptRoot "..\src\LineGuard.App\bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\LineGuard.exe"
+    $ExePath = Join-Path $PSScriptRoot "..\desktop\artifacts\ferry-desktop.exe"
 }
 if (-not (Test-Path $ExePath)) { throw "找不到目标文件: $ExePath" }
 $ExePath = (Resolve-Path $ExePath).Path
@@ -50,13 +50,13 @@ Write-Host "证书: $($cert.Subject) [$($cert.Thumbprint)] 有效期至 $($cert.
 
 $signed = $false
 if ($NoTimestamp) {
-    & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint /d "LineGuard" $ExePath | Out-Host
+    & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint /d "Ferry 飞递" $ExePath | Out-Host
     if ($LASTEXITCODE -eq 0) { $signed = $true }
 }
 else {
     foreach ($server in $TimestampServer) {
         Write-Host "时间戳服务器: $server"
-        & $signtool sign /fd SHA256 /td SHA256 /tr $server /sha1 $cert.Thumbprint /d "LineGuard" $ExePath | Out-Host
+        & $signtool sign /fd SHA256 /td SHA256 /tr $server /sha1 $cert.Thumbprint /d "Ferry 飞递" $ExePath | Out-Host
         if ($LASTEXITCODE -eq 0) { $signed = $true; break }
         Write-Warning "通过 $server 签名失败，尝试下一个时间戳服务器..."
     }
@@ -75,7 +75,7 @@ elseif (-not $NoTimestamp) {
 }
 
 if ($InstallRoot) {
-    $cerFile = Join-Path $env:TEMP "LineGuard-CodeSign.cer"
+    $cerFile = Join-Path $env:TEMP "Ferry-CodeSign.cer"
     Export-Certificate -Cert $cert -FilePath $cerFile -Force | Out-Null
     Import-Certificate -FilePath $cerFile -CertStoreLocation Cert:\CurrentUser\Root | Out-Null
     Import-Certificate -FilePath $cerFile -CertStoreLocation Cert:\CurrentUser\TrustedPublisher | Out-Null

@@ -1,10 +1,5 @@
 # Build output
-bin/
-obj/
-publish/
 artifacts/
-*.binlog
-TestResults/
 
 # IDE
 .vs/
@@ -13,18 +8,24 @@ TestResults/
 *.user
 *.suo
 
-# NuGet
-*.nupkg
-*.snupkg
-packages/
-
 # Logs & local runtime state
 *.log
 *.tmp
 .lineguard/
-appsettings.Local.json
 
 # OS / tooling
 Thumbs.db
 .DS_Store
-.screenshots/
+
+# Tauri desktop (desktop/)
+desktop/node_modules/
+desktop/dist/
+desktop/src-tauri/target/
+desktop/artifacts/
+desktop/lineguard-server/target/
+desktop/lineguard-scan/target/
+desktop/lineguard-print/target/
+
+# React 前端中间产物与旧版前端备份
+desktop/.portal-build/
+desktop/_backup-vue-20261110/
