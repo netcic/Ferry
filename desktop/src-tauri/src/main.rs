@@ -46,15 +46,19 @@ fn main() {
                         let state = app.state::<DesktopState>();
                         let _ = commands::open_web(state);
                     }
-                    "quit" => app.exit(0),
+                    "quit" => {
+                        // 先移除托盘图标再退出，避免通知区域残留“幽灵”图标。
+                        let _ = app.remove_tray_by_id("ferry-tray");
+                        app.exit(0);
+                    }
                     _ => {}
                 });
             if let Some(icon) = app.default_window_icon() {
                 builder = builder.icon(icon.clone());
             }
-            let tray = builder.build(app)?;
-            // 托盘图标需要与进程同寿命，交给运行中的管理器持有。
-            std::mem::forget(tray);
+            // 托盘句柄注册在 Tauri 资源表中，资源表会在退出时统一释放，
+            // 这里不能 mem::forget，否则图标不会被移除（退出后托盘残留）。
+            builder.build(app)?;
 
             Ok(())
         })
@@ -98,6 +102,8 @@ fn main() {
 
     app.run(|app_handle, event| {
         if let RunEvent::ExitRequested { .. } = event {
+            // 退出前兜底移除托盘图标（如关闭主窗口直接退出时）。
+            let _ = app_handle.remove_tray_by_id("ferry-tray");
             let state = app_handle.state::<DesktopState>().inner().clone();
             tauri::async_runtime::block_on(async move {
                 commands::stop_services(&state).await;
