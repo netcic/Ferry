@@ -37,7 +37,7 @@ fn main() {
             let menu = Menu::with_items(app, &[&show, &web, &quit])?;
 
             let mut builder = TrayIconBuilder::with_id("ferry-tray")
-                .tooltip("飞递 Ferry")
+                .tooltip("飞递局域网文件服务")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
