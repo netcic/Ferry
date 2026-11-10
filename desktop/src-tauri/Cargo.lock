@@ -1222,7 +1222,7 @@ dependencies = [
 
 [[package]]
 name = "ferry-desktop"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "chrono",
  "ferry-server",
@@ -1237,7 +1237,7 @@ dependencies = [
 
 [[package]]
 name = "ferry-server"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "axum",
  "base64 0.22.1",

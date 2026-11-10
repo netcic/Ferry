@@ -8,16 +8,12 @@ import {
 import {
   Banner,
   Button,
-  Card,
-  Divider,
   Input,
   InputNumber,
   Modal,
   Popover,
   Select,
-  Space,
   Switch,
-  Tag,
   Toast
 } from '@douyinfe/semi-ui'
 import ferryIcon from '../assets/ferry-icon.png'
@@ -59,7 +55,7 @@ const notify = {
 
 function WindowIcon({ kind }: { kind: 'min' | 'max' | 'restore' | 'close' }) {
   return (
-    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 10 10" fill="none" aria-hidden="true">
       {kind === 'min' ? (
         <path d="M2 5h6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
       ) : null}
@@ -295,12 +291,34 @@ export default function DesktopConsole() {
     lanOptions.push({ label: form.lanAddress, value: form.lanAddress })
   }
 
+  const usedPct =
+    stats.usedBytes + stats.freeBytes > 0
+      ? Math.min(100, Math.round((stats.usedBytes / (stats.usedBytes + stats.freeBytes)) * 1000) / 10)
+      : 0
+
   return (
     <div className="desktop">
       <header className="titlebar" onMouseDown={handleTitlebarMouseDown}>
         <div className="titlebar-drag">
           <img className="brand-logo" src={ferryIcon} alt="" />
           <span className="brand-name">飞递局域网文件服务</span>
+          <span className="brand-ver">v{status.version || '-'}</span>
+        </div>
+        <div className="titlebar-actions">
+          <Button size="small" type="primary" onClick={() => void api.openWeb()}>
+            打开网页
+          </Button>
+          <Button
+            size="small"
+            onClick={() =>
+              void Promise.all([
+                loadSettings(),
+                api.networkInterfaces().then(setInterfaces).catch(() => undefined)
+              ]).then(([ok]) => ok && setShowSettings(true))
+            }
+          >
+            服务设置
+          </Button>
         </div>
         <div className="window-actions">
           <Button
@@ -332,45 +350,18 @@ export default function DesktopConsole() {
 
       <div className="desktop-scroll">
         <div className="desktop-inner">
-          <div className="page-toolbar">
-            <p className="page-lead">
-              飞递在同一进程内提供 HTTP 网页、WebDAV 与 SMB 三种访问方式，局域网内的电脑与手机无需安装客户端即可传文件。
-            </p>
-            <Space>
-              <Button type="primary" onClick={() => void api.openWeb()}>
-                打开网页
-              </Button>
-              <Button
-                onClick={() =>
-                  void Promise.all([
-                    loadSettings(),
-                    api.networkInterfaces().then(setInterfaces).catch(() => undefined)
-                  ]).then(([ok]) => ok && setShowSettings(true))
-                }
-              >
-                服务设置
-              </Button>
-            </Space>
-          </div>
-
           <div className="card-grid">
-            <Card
-              bordered
-              title={
-                <span className="proto-head">
-                  <Tag size="small" color="blue" type="light">HTTP</Tag>
-                  <span className="proto-title">网页访问</span>
-                </span>
-              }
-              headerExtraContent={
-                <Tag size="small" color={status.running ? 'green' : 'grey'} type="light">
+            <section className="proto">
+              <div className="proto-top">
+                <span className="proto-badge">HTTP</span>
+                <div className="proto-name">
+                  <b>网页投递</b>
+                  <small>BROWSER · 免安装</small>
+                </div>
+                <span className={`pill${status.running ? ' on' : ''}`}>
                   {status.running ? '运行中' : '未运行'}
-                </Tag>
-              }
-            >
-              <p className="proto-desc">
-                浏览器打开即可上传、下载、在线预览与 ZIP 打包，支持登录与匿名上传限流。
-              </p>
+                </span>
+              </div>
               <div className="addr">
                 <span className="addr-label">本机地址</span>
                 <div className="addr-line">
@@ -412,43 +403,39 @@ export default function DesktopConsole() {
               ) : null}
               <div className="proto-meta">
                 {status.running ? (
-                  <Tag size="small" color={healthy ? 'green' : 'red'} type="light">
+                  <span className={`pill${healthy ? ' on' : ' warn'}`}>
                     {healthy ? '健康检查通过' : '健康检查未通过'}
-                  </Tag>
+                  </span>
                 ) : null}
-                <span className="settings-hint">版本 {status.version || '-'}</span>
               </div>
-              <Divider style={{ margin: '14px 0' }} />
-              <Space>
+              <div className="proto-actions">
                 <Button size="small" type={status.running ? 'secondary' : 'primary'} loading={busy} onClick={() => void toggleService()}>
                   {status.running ? '停止服务' : '启动服务'}
                 </Button>
                 <Button size="small" loading={busy} disabled={!status.running} onClick={() => void restart()}>
                   重启
                 </Button>
-              </Space>
+              </div>
               {status.serverError ? (
-                <div className="section-block">
-                  <Banner type="danger" description={status.serverError} />
-                </div>
+                <Banner type="danger" description={status.serverError} />
               ) : null}
-            </Card>
+            </section>
 
-            <Card
-              bordered
-              title={
-                <span className="proto-head">
-                  <Tag size="small" color="cyan" type="light">DAV</Tag>
-                  <span className="proto-title">WebDAV</span>
-                </span>
-              }
-              headerExtraContent={
-                <Switch size="small" checked={!!status.webdavEnabled} loading={busy} onChange={(checked) => void toggleWebdav(Boolean(checked))} />
-              }
-            >
-              <p className="proto-desc">
-                在 Windows 资源管理器或 macOS Finder 中映射为网络驱动器，直接像本地文件夹一样读写。
-              </p>
+            <section className="proto">
+              <div className="proto-top">
+                <span className="proto-badge">DAV</span>
+                <div className="proto-name">
+                  <b>WebDAV 挂载</b>
+                  <small>MOUNT · 资源管理器</small>
+                </div>
+                <Switch
+                  className="proto-switch"
+                  size="small"
+                  checked={!!status.webdavEnabled}
+                  loading={busy}
+                  onChange={(checked) => void toggleWebdav(Boolean(checked))}
+                />
+              </div>
               <div className="addr">
                 <span className="addr-label">服务地址</span>
                 <div className="addr-line">
@@ -461,32 +448,29 @@ export default function DesktopConsole() {
                 <div className="addr-line"><code className="addr-text">/dav</code></div>
               </div>
               <div className="proto-meta">
-                <Tag size="small" color={status.webdavEnabled ? 'green' : 'grey'} type="light">
+                <span className={`pill${status.webdavEnabled ? ' on' : ''}`}>
                   {status.webdavEnabled ? '已启用' : '已关闭'}
-                </Tag>
+                </span>
                 <span className="settings-hint">随 HTTP 服务一并启动</span>
               </div>
-              <Divider style={{ margin: '14px 0' }} />
-              <Button size="small" disabled={!status.webdavEnabled} onClick={() => void copyText(webdavUrl)}>
-                复制挂载地址
-              </Button>
-            </Card>
+              <div className="proto-actions">
+                <Button size="small" disabled={!status.webdavEnabled} onClick={() => void copyText(webdavUrl)}>
+                  复制挂载地址
+                </Button>
+              </div>
+            </section>
 
-            <Card
-              bordered
-              title={
-                <span className="proto-head">
-                  <Tag size="small" color="violet" type="light">SMB</Tag>
-                  <span className="proto-title">SMB 共享</span>
-                </span>
-              }
-              headerExtraContent={
-                <Tag size="small" color={status.smbRunning ? 'green' : 'grey'} type="light">
+            <section className="proto">
+              <div className="proto-top">
+                <span className="proto-badge">SMB</span>
+                <div className="proto-name">
+                  <b>网络共享</b>
+                  <small>SMB · 匿名访问</small>
+                </div>
+                <span className={`pill${status.smbRunning ? ' on' : ''}`}>
                   {status.smbRunning ? '已共享' : '未共享'}
-                </Tag>
-              }
-            >
-              <p className="proto-desc">以 SMB2/3 协议共享存储目录，Windows 资源管理器输入地址即可匿名读写。</p>
+                </span>
+              </div>
               <div className="addr">
                 <span className="addr-label">共享地址</span>
                 <div className="addr-line">
@@ -495,82 +479,84 @@ export default function DesktopConsole() {
                 </div>
               </div>
               <div className="addr">
-                <span className="addr-label">监听端口</span>
                 <div className="addr-line">
+                  <span className="addr-label">监听端口</span>
                   <code className="addr-text">{status.smbPort}</code>
                   <span className="settings-hint">共享名 {status.smbShare}</span>
                 </div>
               </div>
               <div className="proto-meta">
-                <Tag size="small" color={status.smbEnabled ? 'green' : 'grey'} type="light">
+                <span className={`pill${status.smbEnabled ? ' on' : ''}`}>
                   {status.smbEnabled ? '已启用' : '已关闭'}
-                </Tag>
+                </span>
                 <span className="settings-hint">445 端口需管理员权限</span>
               </div>
               {status.smbError ? (
-                <div className="section-block">
-                  <Banner type="warning" description={status.smbError} />
-                </div>
+                <Banner type="warning" description={status.smbError} />
               ) : null}
-              <Divider style={{ margin: '14px 0' }} />
-              <Space>
+              <div className="proto-actions">
                 <Button size="small" loading={busy} onClick={() => void toggleSmb()}>
                   {status.smbRunning ? '停止共享' : '启动共享'}
                 </Button>
                 <Button size="small" disabled={!status.smbRunning} onClick={() => void api.openPath(smbUnc)}>
                   打开共享
                 </Button>
-              </Space>
-            </Card>
+              </div>
+            </section>
           </div>
 
           <div className="card-grid-bottom">
-            <Card bordered title="存储空间">
-              <div className="metric-row">
-                <div><span className="metric-label">已使用</span><strong>{formatBytes(stats.usedBytes)}</strong></div>
-                <div><span className="metric-label">磁盘剩余</span><strong>{formatBytes(stats.freeBytes)}</strong></div>
+            <section className="panel-m ledger">
+              <div className="panel-eyebrow">
+                <span>存储台账</span>
+                <span>STORAGE</span>
               </div>
+              <div className="ledger-nums">
+                <b>{formatBytes(stats.usedBytes)}</b>
+                <span>已用 · 剩余 {formatBytes(stats.freeBytes)}</span>
+              </div>
+              <div className="ledger-bar"><i style={{ width: `${usedPct}%` }} /></div>
               <div className="addr">
                 <span className="addr-label">存储目录</span>
                 <div className="addr-line"><code className="addr-text">{stats.storageRoot || '-'}</code></div>
               </div>
-              <div className="addr">
-                <span className="addr-label">共享根目录</span>
-                <div className="addr-line">
-                  <code className="addr-text">{stats.shareRoot || '-'}</code>
-                  <Button size="small" theme="light" onClick={() => void copyText(stats.shareRoot)}>复制</Button>
-                </div>
-              </div>
-              <div className="section-block">
+              <div className="proto-actions">
                 <Button size="small" onClick={() => void api.openPath(stats.storageRoot)}>打开存储目录</Button>
               </div>
-            </Card>
+            </section>
 
-            <Card bordered title="扫码访问">
-              <div className="qr-box">
+            <section className="panel-m fetch">
+              <div className="panel-eyebrow">
+                <span>取件码</span>
+                <span>SCAN TO FETCH</span>
+              </div>
+              <div className="qr-wrap">
                 {qrImage ? (
                   <img src={qrImage} alt="访问二维码" />
                 ) : (
-                  <div className="qr-empty">服务启动后显示二维码</div>
+                  <div className="qr-empty-h">服务启动后显示二维码</div>
                 )}
-                <code className="addr-text" style={{ textAlign: 'center' }}>{qrUrl || '-'}</code>
+                <div className="qr-side">
+                  <b>扫码取件</b>
+                  <code>{qrUrl || '-'}</code>
+                  <p>手机连同一 Wi-Fi，扫码直接打开网页。</p>
+                </div>
               </div>
-              <p className="settings-hint" style={{ textAlign: 'center' }}>
-                手机连接同一局域网后扫码即可访问。
-              </p>
-            </Card>
+            </section>
 
-            <Card bordered title="当前策略">
-              <div className="policy-grid">
-                <div><span className="metric-label">匿名上传</span>{form.anonymousUpload ? '允许' : '关闭'}</div>
-                <div><span className="metric-label">匿名限流</span>{form.anonymousUploadRatePerMinute} 次/分钟</div>
-                <div><span className="metric-label">回收站保留</span>{form.trashRetentionDays} 天</div>
-                <div><span className="metric-label">登录会话</span>{form.sessionTimeoutMinutes} 分钟</div>
-                <div><span className="metric-label">单文件上限</span>{maxUploadMb} MB</div>
-                <div><span className="metric-label">空间配额</span>{quotaMb > 0 ? `${quotaMb} MB` : '不限制'}</div>
+            <section className="panel-m policy">
+              <div className="panel-eyebrow">
+                <span>投递规则</span>
+                <span>POLICY</span>
               </div>
-              <p className="settings-hint">修改策略请点击右上角「服务设置」。</p>
-            </Card>
+              <div className="rule-line"><span className="rl-k">匿名上传</span><span className="rl-v">{form.anonymousUpload ? '允许' : '关闭'}</span></div>
+              <div className="rule-line"><span className="rl-k">匿名限流</span><span className="rl-v">{form.anonymousUploadRatePerMinute} 次/分钟</span></div>
+              <div className="rule-line"><span className="rl-k">回收站保留</span><span className="rl-v">{form.trashRetentionDays} 天</span></div>
+              <div className="rule-line"><span className="rl-k">登录会话</span><span className="rl-v">{form.sessionTimeoutMinutes} 分钟</span></div>
+              <div className="rule-line"><span className="rl-k">单文件上限</span><span className="rl-v">{maxUploadMb} MB</span></div>
+              <div className="rule-line"><span className="rl-k">空间配额</span><span className="rl-v">{quotaMb > 0 ? `${quotaMb} MB` : '不限制'}</span></div>
+              <p className="panel-hint">修改策略请点击「服务设置」。</p>
+            </section>
           </div>
         </div>
       </div>

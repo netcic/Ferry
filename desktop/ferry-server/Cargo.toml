@@ -1,6 +1,6 @@
 [package]
 name = "ferry-server"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2021"
 publish = false
 description = "Ferry 文件服务（axum 重写，R1）"

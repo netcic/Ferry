@@ -1,6 +1,6 @@
 [package]
 name = "ferry-desktop"
-version = "0.2.2"
+version = "0.2.3"
 description = "Ferry desktop shell (Tauri 2, in-process Rust services)"
 edition = "2021"
 

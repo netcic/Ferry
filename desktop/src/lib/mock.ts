@@ -54,7 +54,7 @@ const store: MockStore = {
     webdavUrl: 'http://127.0.0.1:8109/dav',
     webdavEnabled: true,
     lanUrls: ['http://192.168.1.24:8109', 'http://10.0.0.12:8109'],
-    version: '0.2.2',
+    version: '0.2.3',
     serverError: null,
     smbRunning: false,
     smbPort: 445,

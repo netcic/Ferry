@@ -1,6 +1,6 @@
 # 飞递 Ferry — 局域网文件服务 · 详细计划
 
-> 产品版本 0.2.2 · 计划 v0.2 · 2026-11-10 · 状态：HTTP / WebDAV / SMB 三协议已实现
+> 产品版本 0.2.3 · 计划 v0.2 · 2026-11-10 · 状态：HTTP / WebDAV / SMB 三协议已实现
 
 ## 1. 产品定义
 
@@ -20,16 +20,16 @@
 | 产品名 | **飞递 Ferry** |
 | 窗口标题 | 飞递 Ferry |
 | 可执行文件 | `ferry-desktop.exe` |
-| 安装包 / 便携包 | `Ferry-Setup-0.2.2.exe` / `Ferry-Portable-0.2.2.zip` |
+| 安装包 / 便携包 | `Ferry-Setup-0.2.3.exe` / `Ferry-Portable-0.2.3.zip` |
 | crate | `ferry-desktop`、`ferry-server` |
-| 产品版本 | `0.2.2` |
+| 产品版本 | `0.2.3` |
 | 配置目录 | `%LOCALAPPDATA%\Ferry\` |
 | 默认存储根 | `%USERPROFILE%\Ferry\Storage\` |
 | 托盘 / 服务显示名 | 飞递 Ferry |
 
 ## 2. 版本范围
 
-### v0.2.2 包含
+### v0.2.3 包含
 - 单管理员账号，首次启动引导设置密码（登录入口在 Web 端）。
 - 匿名：浏览公开区、预览、下载、可上传到**任意公开目录**（可整体关闭）。
 - 管理员：**仅 Web 端**登录管理（新建目录 / 改名 / 移动 / 删除 / 回收站 / 审计日志）。
@@ -240,7 +240,7 @@ Ferry/
   ```
   （`desktop/rust-toolchain.toml` 固定 `stable-x86_64-pc-windows-msvc`；`custom-protocol` 必须显式开启，否则 Tauri 按 dev 模式加载 `devUrl`。）
 - 产物：`desktop/src-tauri/target/release/ferry-desktop.exe`。
-- 安装包：`makensis desktop/artifacts/installer.nsi` → `Ferry-Setup-0.2.2.exe`；便携包 `Ferry-Portable-0.2.2.zip`。
+- 安装包：`makensis desktop/artifacts/installer.nsi` → `Ferry-Setup-0.2.3.exe`；便携包 `Ferry-Portable-0.2.3.zip`。
 - 代码签名：`tools/Sign-LineGuard.ps1`（自签名 `CN=Ferry` 证书 + signtool + RFC3161 时间戳；`-InstallRoot` 导入本机信任）。顺序：先签 exe → 打安装包 → 再签安装包。
 - 首次启动：检测防火墙 → 引导添加入站规则（HTTP 8109；SMB 445 需管理员）。
 - 关闭行为：默认隐藏到托盘继续服务；托盘“退出”才真正停服。

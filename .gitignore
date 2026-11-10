@@ -18,3 +18,7 @@ desktop/ferry-server/target/
 *.tmp
 Thumbs.db
 .DS_Store
+
+# 截图与分享临时目录
+.screenshots/
+.trae-html-share-packages/

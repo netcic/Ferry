@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>飞递 · UI 改造可行性方案与效果图</title>
+<style>
+  /* ============================================================
+     全局令牌
+     ============================================================ */
+  :root {
+    --doc-bg: #EFE7D8;
+    --doc-bg-2: #F7F2E6;
+    --doc-ink: #1E1A14;
+    --doc-ink-soft: #5E5547;
+    --doc-line: #D6C9B2;
+    --doc-stamp: #B23A2B;
+    --doc-moss: #2F5D47;
+    --doc-gold: #9C7A3C;
+    --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+    --sans: "PingFang SC", "Microsoft YaHei", "Microsoft YaHei UI", system-ui, sans-serif;
+    --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
+    --grain: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background-color: var(--doc-bg);
+    background-image: var(--grain);
+    color: var(--doc-ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: #EBD3C9; color: #4A1F17; }
+
+  a { color: inherit; }
+
+  .wrap {
+    width: min(1180px, calc(100% - 64px));
+    margin: 0 auto;
+  }
+
+  /* ============================================================
+     顶部导航
+     ============================================================ */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(10px);
+    background: rgba(239, 231, 216, 0.82);
+    border-bottom: 1px solid var(--doc-line);
+  }
+
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    height: 56px;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--serif);
+    font-size: 17px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .nav-mark {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--doc-stamp);
+    color: var(--doc-stamp);
+    border-radius: 50%;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar { display: none; }
+
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--doc-ink-soft);
+    padding: 4px 0;
+    border-bottom: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .nav-links a:hover { color: var(--doc-stamp); border-bottom-color: var(--doc-stamp); }
+
+  .nav-meta {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--doc-ink-soft);
+    white-space: nowrap;
+  }
+
+  /* ============================================================
+     首屏
+     ============================================================ */
+  .hero {
+    position: relative;
+    padding: 96px 0 64px;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: 48px;
+    align-items: end;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--doc-stamp);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 44px;
+    height: 1px;
+    background: var(--doc-stamp);
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(44px, 6.4vw, 82px);
+    line-height: 1.06;
+    letter-spacing: 0.01em;
+    margin: 22px 0 0;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--doc-stamp);
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .hero h1 em::after {
+    content: "";
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    bottom: 6px;
+    height: 8px;
+    background: repeating-linear-gradient(90deg, rgba(178,58,43,0.22) 0 6px, transparent 6px 11px);
+    z-index: -1;
+  }
+
+  .hero-lead {
+    max-width: 46ch;
+    margin: 26px 0 0;
+    color: var(--doc-ink-soft);
+    font-size: 16px;
+  }
+
+  .hero-side {
+    border-left: 1px solid var(--doc-line);
+    padding-left: 28px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .meta-row {
+    display: grid;
+    grid-template-columns: 86px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    font-size: 13px;
+  }
+
+  .meta-row dt {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--doc-ink-soft);
+  }
+
+  .meta-row dd { margin: 0; }
+
+  .postmark {
+    position: absolute;
+    right: -26px;
+    top: 54px;
+    width: 210px;
+    height: 210px;
+    opacity: 0.5;
+    animation: spin 46s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hero-strip {
+    margin-top: 56px;
+    border-top: 1px solid var(--doc-line);
+    border-bottom: 1px solid var(--doc-line);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .strip-item {
+    padding: 16px 18px;
+    border-right: 1px dashed var(--doc-line);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .strip-item:last-child { border-right: 0; }
+
+  .strip-num {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--doc-stamp);
+  }
+
+  .strip-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--doc-ink-soft);
+    text-transform: uppercase;
+  }
+
+  /* ============================================================
+     分区通用
+     ============================================================ */
+  section.block { padding: 76px 0 8px; }
+
+  .sec-head {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-bottom: 34px;
+  }
+
+  .sec-no {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--doc-stamp);
+    padding-top: 10px;
+  }
+
+  .sec-title {
+    font-family: var(--serif);
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .sec-sub {
+    margin: 12px 0 0;
+    color: var(--doc-ink-soft);
+    max-width: 62ch;
+  }
+
+  /* ============================================================
+     现状诊断
+     ============================================================ */
+  .issue-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--doc-line);
+    border-left: 1px solid var(--doc-line);
+  }
+
+  .issue {
+    padding: 22px 22px 24px;
+    border-right: 1px solid var(--doc-line);
+    border-bottom: 1px solid var(--doc-line);
+    background: rgba(252, 248, 239, 0.35);
+  }
+
+  .issue-no {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--doc-stamp);
+    letter-spacing: 0.12em;
+  }
+
+  .issue h3 {
+    font-family: var(--serif);
+    font-size: 18px;
+    margin: 10px 0 8px;
+    font-weight: 600;
+  }
+
+  .issue p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--doc-ink-soft);
+  }
+
+  .issue code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: rgba(178, 58, 43, 0.08);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  /* ============================================================
+     设计方向
+     ============================================================ */
+  .direction {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 44px;
+  }
+
+  .concept-card {
+    border: 1px solid var(--doc-line);
+    background: rgba(252, 248, 239, 0.6);
+    padding: 30px;
+    position: relative;
+  }
+
+  .concept-card::before {
+    content: "POSTAL ARCHIVE";
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.3em;
+    color: rgba(94, 85, 71, 0.55);
+  }
+
+  .concept-card h3 {
+    font-family: var(--serif);
+    font-size: 30px;
+    margin: 8px 0 14px;
+    font-weight: 600;
+  }
+
+  .concept-card p { margin: 0 0 16px; color: var(--doc-ink-soft); font-size: 14px; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    border: 1px solid var(--doc-line);
+    padding: 4px 9px;
+    background: var(--doc-bg-2);
+  }
+
+  .kw-list { display: grid; gap: 0; border-top: 1px solid var(--doc-line); }
+
+  .kw {
+    display: grid;
+    grid-template-columns: 122px 1fr;
+    gap: 18px;
+    padding: 16px 2px;
+    border-bottom: 1px solid var(--doc-line);
+  }
+
+  .kw dt {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--doc-stamp);
+    padding-top: 3px;
+  }
+
+  .kw dd { margin: 0; font-size: 14px; color: var(--doc-ink-soft); }
+
+  /* ============================================================
+     设计系统
+     ============================================================ */
+  .system-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .panel {
+    border: 1px solid var(--doc-line);
+    background: rgba(252, 248, 239, 0.55);
+    padding: 24px;
+  }
+
+  .panel h3 {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--doc-ink-soft);
+    margin: 0 0 18px;
+    font-weight: 500;
+  }
+
+  .col-5 { grid-column: span 5; }
+  .col-7 { grid-column: span 7; }
+  .col-6 { grid-column: span 6; }
+  .col-12 { grid-column: span 12; }
+
+  .swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+  .swatch { border: 1px solid rgba(30, 26, 20, 0.08); }
+
+  .swatch-chip { height: 54px; }
+
+  .swatch-meta {
+    padding: 7px 9px;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--doc-ink-soft);
+    background: var(--doc-bg-2);
+  }
+
+  .swatch-meta b { display: block; color: var(--doc-ink); font-weight: 600; letter-spacing: 0.02em; }
+
+  .type-spec { display: grid; gap: 14px; }
+
+  .type-row {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 16px;
+    align-items: baseline;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--doc-line);
+  }
+
+  .type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  .type-key {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--doc-ink-soft);
+    text-transform: uppercase;
+  }
+
+  .t-display { font-family: var(--serif); font-size: 28px; line-height: 1.2; font-weight: 600; }
+  .t-title { font-family: var(--serif); font-size: 20px; font-weight: 600; }
+  .t-body { font-size: 14px; }
+  .t-mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; }
+
+  .rule-list { display: grid; gap: 10px; }
+
+  .rule {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--doc-ink-soft);
+  }
+
+  .rule b {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--doc-ink);
+    font-weight: 600;
+    padding-top: 2px;
+  }
+
+  /* ============================================================
+     效果图通用框架
+     ============================================================ */
+  .mock-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .mock-toolbar .spacer { flex: 1; }
+
+  .toggle {
+    display: inline-flex;
+    border: 1px solid var(--doc-line);
+    background: var(--doc-bg-2);
+  }
+
+  .toggle button {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 0;
+    background: transparent;
+    color: var(--doc-ink-soft);
+    padding: 7px 14px;
+    cursor: pointer;
+  }
+
+  .toggle button[aria-pressed="true"] {
+    background: var(--doc-ink);
+    color: var(--doc-bg-2);
+  }
+
+  .mock-note {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: var(--doc-ink-soft);
+  }
+
+  .stage {
+    --m-bg: #F5EFE3;
+    --m-panel: #FCF8EF;
+    --m-ink: #1F1B16;
+    --m-soft: #6B6154;
+    --m-line: #DED3BE;
+    --m-line-strong: #C9BBA1;
+    --m-stamp: #B23A2B;
+    --m-stamp-soft: #F4E1DA;
+    --m-moss: #2F5D47;
+    --m-moss-soft: #E4EDE3;
+    --m-gold: #9C7A3C;
+    --m-shadow: 0 24px 60px -28px rgba(40, 30, 15, 0.45);
+    padding: 34px;
+    background:
+      radial-gradient(1200px 380px at 12% -10%, rgba(255,255,255,0.7), transparent 60%),
+      repeating-linear-gradient(45deg, rgba(30,26,20,0.025) 0 1px, transparent 1px 9px),
+      #E7DCC8;
+    border: 1px solid var(--doc-line);
+    overflow: hidden;
+  }
+
+  .stage.night {
+    --m-bg: #15120D;
+    --m-panel: #1D1913;
+    --m-ink: #EDE4D3;
+    --m-soft: #A29783;
+    --m-line: #383126;
+    --m-line-strong: #4B4234;
+    --m-stamp: #E07A63;
+    --m-stamp-soft: #3A211B;
+    --m-moss: #93BE9E;
+    --m-moss-soft: #22322A;
+    --m-gold: #C39A55;
+    --m-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+    background:
+      radial-gradient(900px 320px at 88% -10%, rgba(224,122,99,0.10), transparent 60%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 9px),
+      #0E0C09;
+  }
+
+  .figure-caption {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 18px 0 8px;
+    font-size: 12.5px;
+    color: var(--doc-ink-soft);
+  }
+
+  .figure-caption b {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: var(--doc-stamp);
+    text-transform: uppercase;
+  }
+
+  /* ============================================================
+     效果图 A：桌面主控制台
+     ============================================================ */
+  .app {
+    width: min(960px, 100%);
+    margin: 0 auto;
+    background: var(--m-bg);
+    border: 1px solid var(--m-line-strong);
+    box-shadow: var(--m-shadow);
+    font-family: var(--sans);
+    color: var(--m-ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--grain);
+    opacity: 0.55;
+  }
+
+  .app-titlebar {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 6px 0 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--serif);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  .brand-seal {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--m-stamp);
+    color: #FCF6EA;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-family: var(--serif);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
+  }
+
+  .brand small {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--m-soft);
+    text-transform: uppercase;
+    margin-left: 2px;
+  }
+
+  .win-actions { margin-left: auto; display: flex; }
+
+  .win-btn {
+    width: 40px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    color: var(--m-soft);
+  }
+
+  .win-btn svg { display: block; }
+
+  .app-body {
+    position: relative;
+    z-index: 1;
+    padding: 14px 20px 16px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .masthead {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--m-line);
+  }
+
+  .mast-left { display: grid; gap: 6px; }
+
+  .m-eyebrow {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--m-stamp);
+  }
+
+  .masthead h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+  }
+
+  .status-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--m-soft);
+    letter-spacing: 0.04em;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--m-moss);
+    box-shadow: 0 0 0 3px var(--m-moss-soft);
+    flex: none;
+  }
+
+  .dot.off { background: #A8462F; box-shadow: 0 0 0 3px rgba(168,70,47,0.15); }
+
+  .mast-actions { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    padding: 9px 16px;
+    border-radius: 2px;
+    border: 1px solid var(--m-line-strong);
+    background: transparent;
+    color: var(--m-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    cursor: default;
+  }
+
+  .btn.primary {
+    background: var(--m-stamp);
+    border-color: var(--m-stamp);
+    color: #FBF4E8;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.12);
+  }
+
+  .btn.ghost { border-color: transparent; color: var(--m-soft); }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--m-soft);
+  }
+
+  .section-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--m-line-strong) 0 2px, transparent 2px 7px);
+  }
+
+  .proto-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .proto {
+    background: var(--m-panel);
+    border: 1px solid var(--m-line);
+    padding: 12px 14px 12px;
+    display: grid;
+    gap: 10px;
+    position: relative;
+  }
+
+  .proto::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed transparent;
+    pointer-events: none;
+  }
+
+  .proto:hover::before { border-color: rgba(178, 58, 43, 0.28); }
+
+  .proto-top { display: flex; align-items: flex-start; gap: 11px; }
+
+  .stamp {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    color: var(--m-stamp);
+    border: 1px dashed var(--m-stamp);
+    background:
+      radial-gradient(circle at 0 0, transparent 3px, var(--m-panel) 3px) top left,
+      radial-gradient(circle at 100% 0, transparent 3px, var(--m-panel) 3px) top right,
+      radial-gradient(circle at 0 100%, transparent 3px, var(--m-panel) 3px) bottom left,
+      radial-gradient(circle at 100% 100%, transparent 3px, var(--m-panel) 3px) bottom right;
+    background-size: 51% 51%;
+    background-repeat: no-repeat;
+  }
+
+  .proto h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .proto-sub {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: var(--m-soft);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .proto-status {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--m-moss);
+    border: 1px solid var(--m-moss-soft);
+    background: var(--m-moss-soft);
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+
+  .addr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--m-line);
+    background: var(--m-bg);
+    padding: 7px 8px 7px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--m-ink);
+  }
+
+  .addr span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .copy {
+    margin-left: auto;
+    flex: none;
+    font-family: var(--sans);
+    font-size: 10.5px;
+    color: var(--m-soft);
+    border-left: 1px solid var(--m-line);
+    padding-left: 8px;
+  }
+
+  .kv {
+    display: grid;
+    grid-template-columns: 68px 1fr;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--m-soft);
+    padding: 2px 0;
+  }
+
+  .kv b { font-weight: 500; color: var(--m-ink); font-family: var(--mono); font-size: 11px; }
+
+  .proto-foot { display: flex; gap: 8px; margin-top: 2px; }
+
+  .btn.small { padding: 6px 11px; font-size: 11.5px; }
+
+  .lower-row {
+    display: grid;
+    grid-template-columns: 1.15fr 0.8fr 1.05fr;
+    gap: 12px;
+  }
+
+  .panel-m {
+    background: var(--m-panel);
+    border: 1px solid var(--m-line);
+    padding: 10px 14px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+
+  .panel-m h4 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--m-soft);
+    font-weight: 500;
+  }
+
+  .ledger-nums { display: flex; align-items: baseline; gap: 12px; }
+
+  .ledger-nums b {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .ledger-nums span { font-family: var(--mono); font-size: 10px; color: var(--m-soft); }
+
+  .bar {
+    height: 8px;
+    border: 1px solid var(--m-line-strong);
+    background: var(--m-bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bar i {
+    position: absolute;
+    inset: 1px auto 1px 1px;
+    width: 46%;
+    background: repeating-linear-gradient(135deg, var(--m-moss) 0 3px, rgba(47,93,71,0.55) 3px 6px);
+  }
+
+  .ledger-foot {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--m-soft);
+  }
+
+  .qr-wrap { display: flex; gap: 12px; align-items: center; }
+
+  .qr {
+    width: 80px;
+    height: 80px;
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(21, 1fr);
+    grid-template-rows: repeat(21, 1fr);
+    gap: 1px;
+    padding: 6px;
+    background: #FCF8EF;
+    border: 1px solid var(--m-line-strong);
+  }
+
+  .qr i { background: transparent; }
+  .qr i.on { background: #201B14; }
+
+  .qr-side { display: grid; gap: 4px; }
+  .qr-side strong { font-family: var(--serif); font-size: 15px; font-weight: 600; }
+  .qr-side span { font-family: var(--mono); font-size: 9.5px; color: var(--m-soft); line-height: 1.6; }
+
+  .rule-lines { display: grid; }
+
+  .rule-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px dotted var(--m-line);
+    font-size: 11.5px;
+  }
+
+  .rule-line:last-child { border-bottom: 0; }
+
+  .rule-line span { color: var(--m-soft); }
+  .rule-line b { font-family: var(--mono); font-size: 10.5px; font-weight: 500; }
+
+  /* ============================================================
+     效果图 B：服务设置弹窗
+     ============================================================ */
+  .modal-stage { display: grid; place-items: center; }
+
+  .modal {
+    width: min(720px, 100%);
+    background: var(--m-panel);
+    border: 1px solid var(--m-line-strong);
+    box-shadow: var(--m-shadow);
+    position: relative;
+    z-index: 2;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--m-line);
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .modal-head .x {
+    margin-left: auto;
+    color: var(--m-soft);
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+
+  .modal-body { padding: 8px 20px 4px; max-height: 470px; overflow: auto; }
+
+  .field-group { border-bottom: 1px dashed var(--m-line); padding: 12px 0 14px; }
+  .field-group:last-child { border-bottom: 0; }
+
+  .group-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--m-stamp);
+    margin-bottom: 10px;
+  }
+
+  .field {
+    display: grid;
+    grid-template-columns: 96px 220px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 7px 0;
+    font-size: 12.5px;
+  }
+
+  .field > label { color: var(--m-soft); }
+
+  .input {
+    border: 1px solid var(--m-line-strong);
+    background: var(--m-bg);
+    padding: 6px 9px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--m-ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+  }
+
+  .input .caret { margin-left: auto; color: var(--m-soft); font-size: 9px; }
+
+  .hint { font-size: 11px; color: var(--m-soft); }
+
+  .switch {
+    width: 34px;
+    height: 18px;
+    border-radius: 9px;
+    background: var(--m-moss);
+    position: relative;
+    display: inline-block;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #FCF8EF;
+  }
+
+  .switch.off { background: var(--m-line-strong); }
+  .switch.off::after { right: auto; left: 2px; }
+
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--m-line);
+    background: var(--m-bg);
+  }
+
+  /* ============================================================
+     效果图 C：Web 门户（桌面）
+     ============================================================ */
+  .browser {
+    width: 100%;
+    background: var(--m-panel);
+    border: 1px solid var(--m-line-strong);
+    box-shadow: var(--m-shadow);
+    overflow: hidden;
+  }
+
+  .browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--m-line);
+    background: var(--m-bg);
+  }
+
+  .traffic { display: flex; gap: 5px; }
+
+  .traffic i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--m-line-strong); }
+
+  .url {
+    flex: 1;
+    max-width: 420px;
+    margin: 0 auto;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--m-soft);
+    border: 1px solid var(--m-line);
+    background: var(--m-panel);
+    padding: 4px 10px;
+  }
+
+  .portal { display: grid; gap: 0; }
+
+  .portal-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 26px;
+    border-bottom: 1px solid var(--m-line);
+  }
+
+  .portal-brand { display: flex; align-items: baseline; gap: 9px; font-family: var(--serif); font-size: 17px; }
+
+  .portal-brand b { font-weight: 600; }
+
+  .portal-brand span { font-family: var(--mono); font-size: 9.5px; color: var(--m-soft); letter-spacing: 0.1em; }
+
+  .tabs { display: flex; gap: 16px; margin-left: 14px; }
+
+  .tab {
+    font-size: 12.5px;
+    padding: 5px 0;
+    color: var(--m-soft);
+    border-bottom: 2px solid transparent;
+  }
+
+  .tab.active { color: var(--m-ink); border-bottom-color: var(--m-stamp); font-weight: 600; }
+
+  .portal-head .right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--m-line);
+    background: var(--m-bg);
+    padding: 6px 10px;
+    width: 210px;
+    font-size: 11.5px;
+    color: var(--m-soft);
+    font-family: var(--mono);
+  }
+
+  .portal-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 26px;
+    border-bottom: 1px solid var(--m-line);
+    flex-wrap: wrap;
+  }
+
+  .crumb {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--m-soft);
+    margin-right: auto;
+    letter-spacing: 0.04em;
+  }
+
+  .crumb b { color: var(--m-ink); font-weight: 500; }
+
+  .ptable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+  .ptable th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--m-soft);
+    font-weight: 500;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--m-line-strong);
+    background: var(--m-panel);
+  }
+
+  .ptable td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--m-line);
+    vertical-align: middle;
+  }
+
+  .ptable tr:hover td { background: rgba(178, 58, 43, 0.03); }
+
+  .ck { width: 14px; height: 14px; border: 1px solid var(--m-line-strong); display: inline-block; background: var(--m-bg); }
+
+  .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    max-width: 100%;
+  }
+
+  .name svg { flex: none; }
+
+  .name.folder {
+    color: var(--m-moss);
+    background: var(--m-moss-soft);
+    border: 1px solid rgba(47, 93, 71, 0.18);
+    padding: 3px 9px 3px 7px;
+    font-weight: 600;
+  }
+
+  .name.file { color: var(--m-ink); font-weight: 600; }
+
+  .kind {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    border: 1px solid var(--m-line);
+    padding: 2px 7px;
+    color: var(--m-soft);
+    white-space: nowrap;
+  }
+
+  .size { font-family: var(--mono); font-size: 10.5px; color: var(--m-soft); }
+
+  .date { font-family: var(--mono); font-size: 10.5px; color: var(--m-soft); white-space: nowrap; }
+
+  .row-actions { display: flex; gap: 10px; font-size: 11px; color: var(--m-soft); white-space: nowrap; }
+
+  .row-actions i { font-style: normal; border-bottom: 1px solid transparent; }
+  .row-actions i:hover { color: var(--m-stamp); border-bottom-color: var(--m-stamp); }
+
+  .portal-foot {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 10px 26px;
+    border-top: 1px solid var(--m-line-strong);
+    background: var(--m-bg);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--m-soft);
+    flex-wrap: wrap;
+  }
+
+  .portal-foot b { color: var(--m-ink); font-weight: 500; }
+
+  /* ============================================================
+     效果图 D：手机
+     ============================================================ */
+  .phone-stage { display: grid; place-items: center; }
+
+  .phone {
+    width: 320px;
+    background: var(--m-bg);
+    border: 8px solid #241F18;
+    border-radius: 34px;
+    box-shadow: var(--m-shadow);
+    padding: 6px 0 0;
+    overflow: hidden;
+  }
+
+  .phone-inner {
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--m-bg);
+  }
+
+  .phone-status {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 16px 2px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--m-soft);
+  }
+
+  .phone-head { padding: 10px 16px 12px; border-bottom: 1px solid var(--m-line); }
+
+  .phone-brand { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 15px; }
+
+  .phone-search {
+    margin-top: 10px;
+    border: 1px solid var(--m-line);
+    background: var(--m-panel);
+    padding: 7px 10px;
+    font-size: 11px;
+    color: var(--m-soft);
+    font-family: var(--mono);
+    display: flex;
+    gap: 7px;
+  }
+
+  .phone-toolbar {
+    display: flex;
+    gap: 7px;
+    padding: 10px 16px;
+    border-bottom: 1px dashed var(--m-line);
+  }
+
+  .chip {
+    font-size: 10.5px;
+    border: 1px solid var(--m-line);
+    background: var(--m-panel);
+    padding: 4px 9px;
+    color: var(--m-ink);
+  }
+
+  .chip.solid { background: var(--m-stamp); border-color: var(--m-stamp); color: #FBF4E8; }
+
+  .phone-list { padding: 6px 12px 12px; display: grid; gap: 8px; }
+
+  .pcard {
+    border: 1px solid var(--m-line);
+    background: var(--m-panel);
+    padding: 10px 12px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .pcard-top { display: flex; align-items: center; gap: 8px; }
+
+  .pcard-top .name { font-size: 12.5px; padding: 2px 7px 2px 5px; }
+
+  .pcard-meta {
+    display: flex;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--m-soft);
+  }
+
+  .pcard-actions {
+    display: flex;
+    gap: 12px;
+    border-top: 1px dotted var(--m-line);
+    padding-top: 6px;
+    font-size: 10.5px;
+    color: var(--m-soft);
+  }
+
+  .phone-foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 16px;
+    border-top: 1px solid var(--m-line-strong);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    color: var(--m-soft);
+    background: var(--m-bg);
+  }
+
+  /* ============================================================
+     改造清单表
+     ============================================================ */
+  .table-wrap { border: 1px solid var(--doc-line); overflow-x: auto; background: rgba(252,248,239,0.4); }
+
+  table.spec {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 780px;
+  }
+
+  table.spec th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--doc-ink-soft);
+    font-weight: 500;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--doc-line);
+    background: rgba(239, 231, 216, 0.55);
+  }
+
+  table.spec td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--doc-line);
+    vertical-align: top;
+    color: var(--doc-ink-soft);
+  }
+
+  table.spec tr:last-child td { border-bottom: 0; }
+
+  table.spec td b { color: var(--doc-ink); font-weight: 600; }
+
+  .mono-cell { font-family: var(--mono); font-size: 11px; color: var(--doc-ink-soft); }
+
+  .sev {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+  }
+
+  .sev.p0 { color: var(--doc-stamp); }
+  .sev.p1 { color: var(--doc-gold); }
+  .sev.p2 { color: #5E5547; }
+
+  /* ============================================================
+     计划 & 风险
+     ============================================================ */
+  .phase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+
+  .phase {
+    border: 1px solid var(--doc-line);
+    background: rgba(252, 248, 239, 0.5);
+    padding: 22px;
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .phase-head { display: flex; align-items: baseline; gap: 10px; }
+
+  .phase-head b {
+    font-family: var(--serif);
+    font-size: 24px;
+    color: var(--doc-stamp);
+    font-weight: 600;
+  }
+
+  .phase-head span {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--doc-ink-soft);
+  }
+
+  .phase h4 { margin: 2px 0 2px; font-size: 15px; }
+
+  .phase ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--doc-ink-soft); display: grid; gap: 5px; }
+
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+
+  .risk-list, .accept-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+
+  .risk-list li, .accept-list li {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--doc-ink-soft);
+  }
+
+  .num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--doc-stamp);
+    border: 1px solid var(--doc-line);
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+  }
+
+  .risk-list b, .accept-list b { color: var(--doc-ink); }
+
+  /* ============================================================
+     页脚
+     ============================================================ */
+  footer {
+    margin-top: 72px;
+    border-top: 1px solid var(--doc-line);
+    padding: 26px 0 46px;
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  footer .brandline { font-family: var(--serif); font-size: 15px; }
+
+  footer .fin {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--doc-ink-soft);
+    text-transform: uppercase;
+  }
+
+  /* ============================================================
+     动效
+     ============================================================ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: rise 0.7s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  .d1 { animation-delay: .05s; }
+  .d2 { animation-delay: .14s; }
+  .d3 { animation-delay: .23s; }
+  .d4 { animation-delay: .32s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .postmark { animation: none; opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  /* ============================================================
+     响应式
+     ============================================================ */
+  @media (max-width: 1024px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-side { border-left: 0; border-top: 1px solid var(--doc-line); padding: 22px 0 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .postmark { display: none; }
+    .hero-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .strip-item:nth-child(2) { border-right: 0; }
+    .strip-item:nth-child(1), .strip-item:nth-child(2) { border-bottom: 1px dashed var(--doc-line); }
+    .issue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .direction { grid-template-columns: 1fr; }
+    .col-5, .col-7, .col-6 { grid-column: span 12; }
+    .proto-row { grid-template-columns: 1fr; }
+    .lower-row { grid-template-columns: 1fr; }
+    .phase-grid { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .stage { padding: 18px; }
+    .app-body { padding: 16px 18px 18px; }
+    .masthead { flex-wrap: wrap; }
+    .mast-actions { margin-left: 0; }
+    .field { grid-template-columns: 84px 1fr; }
+    .field .hint { grid-column: 2; }
+    .portal-head { flex-wrap: wrap; }
+    .search { width: 100%; }
+  }
+
+  @media (max-width: 640px) {
+    .wrap { width: calc(100% - 36px); }
+    .hero { padding: 56px 0 40px; }
+    .hero-side { grid-template-columns: 1fr; gap: 12px; }
+    .meta-row { grid-template-columns: 88px minmax(0, 1fr); }
+    .sec-head { grid-template-columns: 1fr; gap: 8px; }
+    .sec-no { padding-top: 0; }
+    .issue-grid { grid-template-columns: 1fr; }
+    .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav-links { display: none; }
+    .portal-head, .portal-toolbar, .portal-foot { padding-left: 14px; padding-right: 14px; }
+    .ptable th:nth-child(3), .ptable td:nth-child(3),
+    .ptable th:nth-child(6), .ptable td:nth-child(6) { display: none; }
+    .phone { width: 100%; max-width: 320px; }
+    .app-titlebar .brand { font-size: 11.5px; }
+    .app-titlebar .brand small { display: none; }
+    .masthead h2 { font-size: 21px; }
+    .m-eyebrow { letter-spacing: 0.16em; }
+    .stage { padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="nav-brand">
+      <span class="nav-mark">递</span>
+      飞递 · 设计提案
+    </div>
+    <nav class="nav-links" aria-label="章节导航">
+      <a href="#diagnose">现状</a>
+      <a href="#direction">方向</a>
+      <a href="#system">系统</a>
+      <a href="#mockups">效果图</a>
+      <a href="#changes">改造清单</a>
+      <a href="#plan">实施</a>
+      <a href="#risk">风险</a>
+    </nav>
+    <span class="nav-meta">v0.2.2 / 2026-11</span>
+  </div>
+</div>
+
+<header class="hero wrap">
+  <svg class="postmark" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="94" fill="none" stroke="#B23A2B" stroke-width="1.4" stroke-dasharray="4 5" opacity="0.65"/>
+    <circle cx="100" cy="100" r="78" fill="none" stroke="#B23A2B" stroke-width="0.8" opacity="0.5"/>
+    <path id="arcTop" d="M100,100 m-60,0 a60,60 0 1,1 120,0" fill="none"/>
+    <text font-family="'Cascadia Mono', Consolas, monospace" font-size="10" letter-spacing="3.2" fill="#B23A2B" opacity="0.8">
+      <textPath href="#arcTop" startOffset="50%" text-anchor="middle">FER-DI · LOCAL COURIER · 8109</textPath>
+    </text>
+    <text x="100" y="106" text-anchor="middle" font-family="'Songti SC', serif" font-size="30" fill="#B23A2B" opacity="0.85">飞递</text>
+    <text x="100" y="126" text-anchor="middle" font-family="'Cascadia Mono', monospace" font-size="8.5" letter-spacing="2" fill="#B23A2B" opacity="0.6">POSTED 2026</text>
+  </svg>
+
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow reveal">UI Redesign / Feasibility &amp; Concepts</div>
+      <h1 class="reveal d1">把「传文件」<br />做成一次<em>妥投</em>。</h1>
+      <p class="hero-lead reveal d2">
+        飞递的底色是纸张、邮戳与台账——这套气质已经建立，但尚未被系统化。
+        本方案不改产品逻辑，只把现有「纸感」收紧为可复用的设计语言：
+        更强的字号层级、更克制的墨色、更明确的投递状态，以及一套能同时覆盖桌面端与网页端的组件规则。
+      </p>
+    </div>
+    <div class="hero-side reveal d3">
+      <dl class="meta-row"><dt>产品</dt><dd>飞递局域网文件服务</dd></dl>
+      <dl class="meta-row"><dt>载体</dt><dd>Tauri 桌面端 + Web 门户</dd></dl>
+      <dl class="meta-row"><dt>技术栈</dt><dd>React 18 · Semi UI · Vite · Rust</dd></dl>
+      <dl class="meta-row"><dt>改造性质</dt><dd>视觉与组件层重构，不改协议与数据模型</dd></dl>
+      <dl class="meta-row"><dt>结论</dt><dd><b>可行</b>，无需新增运行时依赖</dd></dl>
+    </div>
+  </div>
+
+  <div class="hero-strip reveal d4">
+    <div class="strip-item"><span class="strip-num">03</span><span class="strip-label">投递协议</span></div>
+    <div class="strip-item"><span class="strip-num">02</span><span class="strip-label">界面载体</span></div>
+    <div class="strip-item"><span class="strip-num">01</span><span class="strip-label">设计语言</span></div>
+    <div class="strip-item"><span class="strip-num">0</span><span class="strip-label">新增依赖</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 01 现状 ============ -->
+  <section class="block" id="diagnose">
+    <div class="sec-head">
+      <div class="sec-no">01 / DIAGNOSE</div>
+      <div>
+        <h2 class="sec-title">现状不是「不好看」，而是「还没有语法」。</h2>
+        <p class="sec-sub">
+          纸张底色、颗粒纹理、绿色主色已经让界面有了辨识度。问题集中在层级与一致性：
+          颜色承担了过多含义，字号差距不足，卡片内部缺少节奏，桌面端与门户端像两个不同产品。
+        </p>
+      </div>
+    </div>
+
+    <div class="issue-grid">
+      <article class="issue">
+        <div class="issue-no">01</div>
+        <h3>主色负担过重</h3>
+        <p>绿色同时用于品牌、成功状态、文件夹名称与主按钮，语义被稀释。文件夹用绿色标签后，与「运行中」绿点的含义相互干扰。</p>
+      </article>
+      <article class="issue">
+        <div class="issue-no">02</div>
+        <h3>字号层级扁平</h3>
+        <p>正文 14–15px、卡片标题 16px、页头 20px，差距不足；页面标题缺少「版面感」，整屏更像仪表盘而非一份可读的投递台账。</p>
+      </article>
+      <article class="issue">
+        <div class="issue-no">03</div>
+        <h3>字体缺少性格</h3>
+        <p><code>styles.css</code> 以 Inter 为全局字体，中文回落到系统黑体；与纸张、邮戳的意象不匹配，也未建立「标题衬线 + 正文无衬线 + 数据等宽」的三层结构。</p>
+      </article>
+      <article class="issue">
+        <div class="issue-no">04</div>
+        <h3>卡片节奏均质</h3>
+        <p>三张协议卡与下方三张信息卡使用同等重量：相同内边距、相同字号、相同按钮样式，视线没有落点，扫描效率低。</p>
+      </article>
+      <article class="issue">
+        <div class="issue-no">05</div>
+        <h3>两端风格漂移</h3>
+        <p>桌面端偏工具面板，网页端偏通用后台表格；同一产品在两处使用不同的圆角、边框与间距，品牌连续性被打断。</p>
+      </article>
+      <article class="issue">
+        <div class="issue-no">06</div>
+        <h3>动效与细节缺位</h3>
+        <p>除悬浮变暗外几乎没有状态过渡；地址复制、服务启停、上传进度都缺少即时反馈，操作像在「提交表单」而不是「寄出文件」。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 02 方向 ============ -->
+  <section class="block" id="direction">
+    <div class="sec-head">
+      <div class="sec-no">02 / DIRECTION</div>
+      <div>
+        <h2 class="sec-title">邮驿档案：让每一次传输都像一次妥投。</h2>
+        <p class="sec-sub">
+          不推翻现有纸张主题，而是把它从「背景色」升级为「版式规则」：
+          邮戳负责标记身份，虚线负责表示路由，等宽字负责承载地址与时间，衬线字负责叙事。
+        </p>
+      </div>
+    </div>
+
+    <div class="direction">
+      <div class="concept-card">
+        <h3>Postal Archive<br />邮驿档案</h3>
+        <p>
+          借用手工邮寄的秩序感：信封的折线、邮戳的圆形、台账的横线格。
+          界面不做拟物，而是把这些结构抽象为分隔线、徽章与数据排版，
+          让「局域网投递」这件事在视觉上可被信任。
+        </p>
+        <div class="tag-row">
+          <span class="tag">纸张</span>
+          <span class="tag">墨色</span>
+          <span class="tag">邮戳红</span>
+          <span class="tag">台账横线</span>
+          <span class="tag">等宽地址</span>
+          <span class="tag">克制动效</span>
+        </div>
+      </div>
+
+      <dl class="kw-list">
+        <div class="kw">
+          <dt>色彩策略</dt>
+          <dd>纸色为底，墨色承载文字；<b>邮戳红只用于「操作与当前状态」</b>，墨绿只用于「运行与成功」，金色只做提示类信息。颜色从装饰退回语义。</dd>
+        </div>
+        <div class="kw">
+          <dt>排版策略</dt>
+          <dd>标题使用宋体衬线，正文使用系统无衬线，地址、端口、时间、大小全部等宽。<b>三类字体各司其职</b>，一眼可分辨「叙事 / 说明 / 数据」。</dd>
+        </div>
+        <div class="kw">
+          <dt>结构策略</dt>
+          <dd>用「报头—分区标签—卡片—台账」四层替代现在的平铺卡片；分区标签使用虚线延伸，呼应路由与折页。</dd>
+        </div>
+        <div class="kw">
+          <dt>质感策略</dt>
+          <dd>保留颗粒纹理，但只作用于大底色；卡片保持干净，避免纹理与文字互相干扰。阴影改为低饱和、长距离的纸页投影。</dd>
+        </div>
+        <div class="kw">
+          <dt>动效策略</dt>
+          <dd>只保留三类：页面进入的错峰上浮、复制成功的邮戳按压、服务启停的状态点呼吸。全部 CSS 实现，可被「减少动态效果」关闭。</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ 03 设计系统 ============ -->
+  <section class="block" id="system">
+    <div class="sec-head">
+      <div class="sec-no">03 / SYSTEM</div>
+      <div>
+        <h2 class="sec-title">一套令牌，两端复用。</h2>
+        <p class="sec-sub">
+          所有取值落地为 CSS 变量，桌面端与门户端共享同一组令牌；
+          Semi UI 通过覆盖其主题变量接入，不修改组件源码。
+        </p>
+      </div>
+    </div>
+
+    <div class="system-grid">
+      <div class="panel col-7">
+        <h3>Palette / 色彩</h3>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#F5EFE3"></div>
+            <div class="swatch-meta"><b>Paper</b>#F5EFE3<br />页面底色</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#FCF8EF"></div>
+            <div class="swatch-meta"><b>Surface</b>#FCF8EF<br />卡片 / 弹窗</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#1F1B16"></div>
+            <div class="swatch-meta"><b>Ink</b>#1F1B16<br />标题 / 正文</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#B23A2B"></div>
+            <div class="swatch-meta"><b>Stamp</b>#B23A2B<br />主操作 / 当前</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#2F5D47"></div>
+            <div class="swatch-meta"><b>Moss</b>#2F5D47<br />运行 / 成功</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#E4EDE3"></div>
+            <div class="swatch-meta"><b>Moss Soft</b>#E4EDE3<br />文件夹底色</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#9C7A3C"></div>
+            <div class="swatch-meta"><b>Brass</b>#9C7A3C<br />提示 / 版本</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#DED3BE"></div>
+            <div class="swatch-meta"><b>Rule</b>#DED3BE<br />分隔线</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel col-5">
+        <h3>Typography / 字体</h3>
+        <div class="type-spec">
+          <div class="type-row">
+            <div class="type-key">Display</div>
+            <div class="t-display">妥投 · 30 / 1.15</div>
+          </div>
+          <div class="type-row">
+            <div class="type-key">Title</div>
+            <div class="t-title">网页投递 / 20 Semibold</div>
+          </div>
+          <div class="type-row">
+            <div class="type-key">Body</div>
+            <div class="t-body">局域网内无需安装客户端，打开即用。14 / 1.75</div>
+          </div>
+          <div class="type-row">
+            <div class="type-key">Mono</div>
+            <div class="t-mono">192.168.1.24:8109 · 2026-11-10 18:59:29</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel col-6">
+        <h3>Tokens / 尺寸与节奏</h3>
+        <div class="rule-list">
+          <div class="rule"><b>SPACING</b><span>4 · 8 · 12 · 14 · 16 · 20 · 24；卡片内边距 14、卡片间距 12、分区间距 12（紧凑档，字号不变）。</span></div>
+          <div class="rule"><b>RADIUS</b><span>统一 2px（纸页切角感）；仅状态点、开关使用全圆。</span></div>
+          <div class="rule"><b>STROKE</b><span>实线 1px 用于结构，虚线 1px 用于分组与空态；不使用 3px 以上描边。</span></div>
+          <div class="rule"><b>ELEVATION</b><span>仅弹窗与主窗口使用投影：0 24px 60px -28px，低饱和暖黑。</span></div>
+          <div class="rule"><b>MOTION</b><span>进入 700ms / 上浮 14px；交互 160ms ease-out；状态点呼吸 2.4s。</span></div>
+        </div>
+      </div>
+
+      <div class="panel col-6">
+        <h3>States / 状态语义</h3>
+        <div class="rule-list">
+          <div class="rule"><b>运行中</b><span>墨绿实心点 + 浅绿光晕 + 等宽字「SERVING · 8109」。</span></div>
+          <div class="rule"><b>已停止</b><span>邮戳红空心点 + 「STOPPED」，不使用灰色，避免与禁用态混淆。</span></div>
+          <div class="rule"><b>文件</b><span>墨色加粗文字，前置折角纸张图标。</span></div>
+          <div class="rule"><b>文件夹</b><span>浅绿底 + 墨绿文字 + 资料袋图标，形成「容器」而非「状态」的观感。</span></div>
+          <div class="rule"><b>危险操作</b><span>仅文字使用邮戳红，按钮仍为描边，永不使用大面积红底。</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 效果图 ============ -->
+  <section class="block" id="mockups">
+    <div class="sec-head">
+      <div class="sec-no">04 / MOCKUPS</div>
+      <div>
+        <h2 class="sec-title">四张高保真效果图。</h2>
+        <p class="sec-sub">
+          按现有窗口尺寸与真实数据绘制：桌面主控制台、服务设置、网页端文件页、手机端列表。
+          可切换日间 / 夜间，验证同一套令牌在两种模式下的可用性。
+        </p>
+      </div>
+    </div>
+
+    <div class="mock-toolbar">
+      <div class="toggle" role="group" aria-label="效果图主题">
+        <button type="button" data-theme="day" aria-pressed="true">日间</button>
+        <button type="button" data-theme="night" aria-pressed="false">夜间</button>
+      </div>
+      <span class="mock-note">效果图为静态还原，非运行截图；数据取自当前版本。</span>
+    </div>
+
+    <!-- A. 桌面主控制台 -->
+    <div class="figure-caption"><b>Figure A</b><span>桌面端 · 主控制台（960 × 700 · 紧凑重排，字号不变）</span></div>
+    <div class="stage">
+      <div class="app">
+        <div class="app-titlebar">
+          <div class="brand">
+            <span class="brand-seal">递</span>
+            飞递局域网文件服务
+            <small>local courier</small>
+          </div>
+          <div class="win-actions">
+            <span class="win-btn"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M1.5 4.5h6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></span>
+            <span class="win-btn"><svg width="9" height="9" viewBox="0 0 9 9"><rect x="1.6" y="1.6" width="5.8" height="5.8" fill="none" stroke="currentColor" stroke-width="1"/></svg></span>
+            <span class="win-btn"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M2 2l5 5M7 2l-5 5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></span>
+          </div>
+        </div>
+
+        <div class="app-body">
+          <div class="masthead">
+            <div class="mast-left">
+              <span class="m-eyebrow">Courier Console · No. 8109</span>
+              <h2>三路投递，正在值守</h2>
+              <div class="status-line">
+                <span class="dot"></span>
+                <span>SERVING · 端口 8109 · 版本 0.2.2</span>
+              </div>
+            </div>
+            <div class="mast-actions">
+              <span class="btn primary">
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                打开网页
+              </span>
+              <span class="btn">服务设置</span>
+            </div>
+          </div>
+
+          <div class="section-label">投递方式 / delivery routes</div>
+
+          <div class="proto-row">
+            <article class="proto">
+              <div class="proto-top">
+                <span class="stamp">HTTP</span>
+                <div>
+                  <h3>网页投递</h3>
+                  <div class="proto-sub">browser · 免安装</div>
+                </div>
+                <span class="proto-status">运行中</span>
+              </div>
+              <div class="addr"><span>http://192.168.1.24:8109</span><span class="copy">复制</span></div>
+              <div class="kv"><span>本机</span><b>127.0.0.1:8109</b></div>
+              <div class="kv"><span>关联</span><b>WebDAV · SMB 共用</b></div>
+              <div class="proto-foot">
+                <span class="btn small">停止服务</span>
+                <span class="btn small ghost">重启</span>
+              </div>
+            </article>
+
+            <article class="proto">
+              <div class="proto-top">
+                <span class="stamp">DAV</span>
+                <div>
+                  <h3>WebDAV 挂载</h3>
+                  <div class="proto-sub">mount · 资源管理器</div>
+                </div>
+                <span class="proto-status">已启用</span>
+              </div>
+              <div class="addr"><span>http://192.168.1.24:8109/dav</span><span class="copy">复制</span></div>
+              <div class="kv"><span>挂载点</span><b>/dav</b></div>
+              <div class="kv"><span>账号</span><b>管理员口令</b></div>
+              <div class="proto-foot">
+                <span class="btn small">复制挂载地址</span>
+              </div>
+            </article>
+
+            <article class="proto">
+              <div class="proto-top">
+                <span class="stamp">SMB</span>
+                <div>
+                  <h3>网络共享</h3>
+                  <div class="proto-sub">smb · 原生访问</div>
+                </div>
+                <span class="proto-status">运行中</span>
+              </div>
+              <div class="addr"><span>\\192.168.1.24\Ferry</span><span class="copy">复制</span></div>
+              <div class="kv"><span>端口</span><b>445</b></div>
+              <div class="kv"><span>共享名</span><b>Ferry</b></div>
+              <div class="proto-foot">
+                <span class="btn small">停止共享</span>
+                <span class="btn small ghost">重启</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="lower-row">
+            <section class="panel-m">
+              <h4>存储台账 / storage</h4>
+              <div class="ledger-nums"><b>48.8</b><span>MB 已用 · 共 108 GB</span></div>
+              <div class="bar"><i></i></div>
+              <div class="ledger-foot"><span>磁盘剩余 59.2 GB</span><span>配额 51.6%</span></div>
+              <div class="kv"><span>目录</span><b>D:\Downloads\共享</b></div>
+            </section>
+
+            <section class="panel-m">
+              <h4>取件码 / scan to fetch</h4>
+              <div class="qr-wrap">
+                <div class="qr" aria-hidden="true"></div>
+                <div class="qr-side">
+                  <strong>扫码取件</strong>
+                  <span>手机连同一 Wi-Fi<br />扫描后直接打开</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-m">
+              <h4>投递规则 / policy</h4>
+              <div class="rule-lines">
+                <div class="rule-line"><span>匿名上传</span><b>允许</b></div>
+                <div class="rule-line"><span>单文件上限</span><b>2 GB</b></div>
+                <div class="rule-line"><span>回收站保留</span><b>7 天</b></div>
+                <div class="rule-line"><span>会话超时</span><b>120 分钟</b></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B. 服务设置 -->
+    <div class="figure-caption"><b>Figure B</b><span>桌面端 · 服务设置（分组化弹窗）</span></div>
+    <div class="stage modal-stage">
+      <div class="modal">
+        <div class="modal-head">
+          <span class="brand-seal" style="width:24px;height:24px;font-size:11px;">设</span>
+          <h3>文件服务设置</h3>
+          <span class="x">✕</span>
+        </div>
+        <div class="modal-body">
+          <div class="field-group">
+            <div class="group-label">站点 / identity</div>
+            <div class="field"><label>站点名称</label><div class="input">飞递局域网文件服务</div><span class="hint">显示在网页端标题与登录页</span></div>
+            <div class="field"><label>监听端口</label><div class="input">8109 <span class="caret">– +</span></div><span class="hint">修改后自动重启 HTTP 服务</span></div>
+          </div>
+          <div class="field-group">
+            <div class="group-label">访问 / access</div>
+            <div class="field"><label>绑定地址</label><div class="input">0.0.0.0 <span class="caret">▾</span></div><span class="hint">0.0.0.0 表示允许局域网访问</span></div>
+            <div class="field"><label>管理网卡</label><div class="input">以太网 · 192.168.1.24 <span class="caret">▾</span></div><span class="hint">选中的 IP 作为主局域网地址：二维码、WebDAV、SMB</span></div>
+            <div class="field"><label>匿名上传</label><div><span class="switch"></span></div><span class="hint">关闭后仅管理员可上传</span></div>
+            <div class="field"><label>匿名限流</label><div class="input">30 次 / 分钟</div><span class="hint">按来源 IP 统计</span></div>
+          </div>
+          <div class="field-group">
+            <div class="group-label">存储 / storage</div>
+            <div class="field"><label>存储根目录</label><div class="input">D:\Downloads\共享</div><span class="hint">共享根目录会创建 .Ferry 运行目录</span></div>
+            <div class="field"><label>存储配额</label><div class="input">102400 MB</div><span class="hint">0 表示不限制</span></div>
+            <div class="field"><label>回收站</label><div class="input">保留 7 天</div><span class="hint">过期自动清理</span></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <span class="btn">取消</span>
+          <span class="btn primary">保存设置</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- C. Web 门户 -->
+    <div class="figure-caption"><b>Figure C</b><span>网页端 · 文件页（桌面宽度）</span></div>
+    <div class="stage">
+      <div class="browser">
+        <div class="browser-bar">
+          <span class="traffic"><i></i><i></i><i></i></span>
+          <span class="url">192.168.1.24:8109 — 飞递局域网文件服务</span>
+          <span></span>
+        </div>
+        <div class="portal">
+          <div class="portal-head">
+            <div class="portal-brand"><b>飞递</b><span>LOCAL COURIER · v0.2.2</span></div>
+            <div class="tabs">
+              <span class="tab active">文件</span>
+              <span class="tab">回收站</span>
+              <span class="tab">日志</span>
+            </div>
+            <div class="right">
+              <span class="search">
+                <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="5" cy="5" r="3.4" stroke="currentColor" stroke-width="1.1"/><path d="M7.8 7.8L10.4 10.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+                搜索当前目录
+              </span>
+              <span class="btn small">管理员登录</span>
+            </div>
+          </div>
+          <div class="portal-toolbar">
+            <span class="crumb">共享根目录 / <b>全部文件</b> · 14 个条目</span>
+            <span class="btn small">上传文件</span>
+            <span class="btn small">新建文件夹</span>
+            <span class="btn small ghost">刷新</span>
+          </div>
+          <table class="ptable">
+            <thead>
+              <tr>
+                <th style="width:36px"></th>
+                <th>名称</th>
+                <th style="width:86px">类型</th>
+                <th style="width:96px">大小</th>
+                <th style="width:176px">修改时间</th>
+                <th style="width:168px">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="ck"></span></td>
+                <td><span class="name folder"><svg width="12" height="11" viewBox="0 0 12 11" fill="none"><path d="M1 3.2V9c0 .5.4.9.9.9h8.2c.5 0 .9-.4.9-.9V3.6c0-.5-.4-.9-.9-.9H6L4.9 1.1H1.9c-.5 0-.9.4-.9.9v1.2Z" stroke="currentColor" stroke-width="1"/></svg>上传</span></td>
+                <td><span class="kind">文件夹</span></td>
+                <td><span class="size">—</span></td>
+                <td><span class="date">2026-11-09 21:14:03</span></td>
+                <td><span class="row-actions"><i>下载</i><i>重命名</i><i>删除</i></span></td>
+              </tr>
+              <tr>
+                <td><span class="ck"></span></td>
+                <td><span class="name file"><svg width="11" height="13" viewBox="0 0 12 14" fill="none"><path d="M2 1h5l3 3v9H2V1Z" stroke="currentColor" stroke-width="1"/><path d="M7 1v3h3" stroke="currentColor" stroke-width="1"/></svg>局域网传输测试报告.pdf</span></td>
+                <td><span class="kind">PDF</span></td>
+                <td><span class="size">2.4 MB</span></td>
+                <td><span class="date">2026-11-10 18:59:29</span></td>
+                <td><span class="row-actions"><i>下载</i><i>预览</i><i>删除</i></span></td>
+              </tr>
+              <tr>
+                <td><span class="ck"></span></td>
+                <td><span class="name folder"><svg width="12" height="11" viewBox="0 0 12 11" fill="none"><path d="M1 3.2V9c0 .5.4.9.9.9h8.2c.5 0 .9-.4.9-.9V3.6c0-.5-.4-.9-.9-.9H6L4.9 1.1H1.9c-.5 0-.9.4-.9.9v1.2Z" stroke="currentColor" stroke-width="1"/></svg>照片</span></td>
+                <td><span class="kind">文件夹</span></td>
+                <td><span class="size">—</span></td>
+                <td><span class="date">2026-11-08 09:22:41</span></td>
+                <td><span class="row-actions"><i>下载</i><i>重命名</i><i>删除</i></span></td>
+              </tr>
+              <tr>
+                <td><span class="ck"></span></td>
+                <td><span class="name file"><svg width="11" height="13" viewBox="0 0 12 14" fill="none"><path d="M2 1h5l3 3v9H2V1Z" stroke="currentColor" stroke-width="1"/><path d="M7 1v3h3" stroke="currentColor" stroke-width="1"/></svg>网工新手到专家的成长路线.md</span></td>
+                <td><span class="kind">MD</span></td>
+                <td><span class="size">36 KB</span></td>
+                <td><span class="date">2026-11-07 14:03:12</span></td>
+                <td><span class="row-actions"><i>下载</i><i>预览</i><i>删除</i></span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="portal-foot">
+            <span>路径 <b>http://192.168.1.24:8109/</b></span>
+            <span>当前目录 <b>/共享根目录</b></span>
+            <span>匿名上传 <b>允许</b></span>
+            <span>已用 <b>48.8 MB</b> · 剩余 <b>59.2 GB</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D. 手机 -->
+    <div class="figure-caption"><b>Figure D</b><span>网页端 · 手机宽度（390 px 卡片列表）</span></div>
+    <div class="stage phone-stage">
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="phone-status"><span>9:41</span><span>Wi-Fi · 100%</span></div>
+          <div class="phone-head">
+            <div class="phone-brand"><span class="brand-seal" style="width:20px;height:20px;font-size:10px;">递</span>飞递 <span style="font-family:var(--mono);font-size:8.5px;color:var(--m-soft);letter-spacing:.1em;">v0.2.2</span></div>
+            <div class="phone-search">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="5" cy="5" r="3.4" stroke="currentColor" stroke-width="1.1"/><path d="M7.8 7.8L10.4 10.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+              搜索当前目录
+            </div>
+          </div>
+          <div class="phone-toolbar">
+            <span class="chip solid">上传文件</span>
+            <span class="chip">新建文件夹</span>
+            <span class="chip">刷新</span>
+          </div>
+          <div class="phone-list">
+            <div class="pcard">
+              <div class="pcard-top">
+                <span class="name folder"><svg width="12" height="11" viewBox="0 0 12 11" fill="none"><path d="M1 3.2V9c0 .5.4.9.9.9h8.2c.5 0 .9-.4.9-.9V3.6c0-.5-.4-.9-.9-.9H6L4.9 1.1H1.9c-.5 0-.9.4-.9.9v1.2Z" stroke="currentColor" stroke-width="1"/></svg>上传</span>
+              </div>
+              <div class="pcard-meta"><span>文件夹</span><span>2026-11-09 21:14:03</span></div>
+              <div class="pcard-actions"><span>打开</span><span>重命名</span><span>删除</span></div>
+            </div>
+            <div class="pcard">
+              <div class="pcard-top">
+                <span class="name file"><svg width="11" height="13" viewBox="0 0 12 14" fill="none"><path d="M2 1h5l3 3v9H2V1Z" stroke="currentColor" stroke-width="1"/><path d="M7 1v3h3" stroke="currentColor" stroke-width="1"/></svg>局域网传输测试报告.pdf</span>
+              </div>
+              <div class="pcard-meta"><span>PDF · 2.4 MB</span><span>2026-11-10 18:59:29</span></div>
+              <div class="pcard-actions"><span>下载</span><span>预览</span><span>删除</span></div>
+            </div>
+            <div class="pcard">
+              <div class="pcard-top">
+                <span class="name file"><svg width="11" height="13" viewBox="0 0 12 14" fill="none"><path d="M2 1h5l3 3v9H2V1Z" stroke="currentColor" stroke-width="1"/><path d="M7 1v3h3" stroke="currentColor" stroke-width="1"/></svg>网工新手到专家的成长路线.md</span>
+              </div>
+              <div class="pcard-meta"><span>MD · 36 KB</span><span>2026-11-07 14:03:12</span></div>
+              <div class="pcard-actions"><span>下载</span><span>预览</span><span>删除</span></div>
+            </div>
+          </div>
+          <div class="phone-foot"><span>匿名上传 · 允许</span><span>已用 48.8 MB</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 改造清单 ============ -->
+  <section class="block" id="changes">
+    <div class="sec-head">
+      <div class="sec-no">05 / CHANGES</div>
+      <div>
+        <h2 class="sec-title">改造落在这些文件上。</h2>
+        <p class="sec-sub">
+          全部为样式与结构层调整，不触碰 Rust 服务、协议实现与数据模型；按影响面从低到高排优先级。
+        </p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="spec">
+        <thead>
+          <tr><th style="width:64px">优先级</th><th style="width:170px">对象</th><th>现状</th><th>改造</th><th style="width:220px">涉及文件</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sev p0">P0</span></td>
+            <td><b>设计令牌</b></td>
+            <td>纸色与绿色散落在多处，Semi 变量与自定义变量混用。</td>
+            <td>收敛为单一令牌层：纸色、墨色、邮戳红、墨绿、横线；同时映射到 Semi 主题变量。</td>
+            <td class="mono-cell">desktop/src/styles.css<br />desktop/src/theme.ts</td>
+          </tr>
+          <tr>
+            <td><span class="sev p0">P0</span></td>
+            <td><b>字体层级</b></td>
+            <td>Inter + 系统黑体，标题与正文差距小。</td>
+            <td>标题改宋体衬线，地址 / 时间 / 大小改等宽，正文保持无衬线；字号与行高成比例放大。</td>
+            <td class="mono-cell">desktop/src/styles.css<br />index.html（字体栈）</td>
+          </tr>
+          <tr>
+            <td><span class="sev p0">P0</span></td>
+            <td><b>主控制台报头</b></td>
+            <td>顶部为一句说明 + 两个按钮，缺少状态总览。</td>
+            <td>改为「分区眉标 + 衬线主标题 + 运行状态行 + 主操作」的报头结构。</td>
+            <td class="mono-cell">desktop/src/desktop/DesktopConsole.tsx</td>
+          </tr>
+          <tr>
+            <td><span class="sev p0">P0</span></td>
+            <td><b>窗口与间距收紧</b></td>
+            <td>窗口 1120×780，留白偏松，小屏占比高。</td>
+            <td>窗口降至 960×700（最小 920×640）；间距令牌整体降一档（卡片内边距 16→14、网格间距 16→12、标题栏 46→42），字号全部不变；响应式断点 960→900 防止默认宽度触发单列塌陷。</td>
+            <td class="mono-cell">src-tauri/tauri.conf.json<br />styles.css</td>
+          </tr>
+          <tr>
+            <td><span class="sev p0">P0</span></td>
+            <td><b>协议卡片</b></td>
+            <td>三卡同等重量，协议差异靠文字区分。</td>
+            <td>加入邮票式协议徽章、状态点、等宽地址条与统一的复制热区；按钮分主次。</td>
+            <td class="mono-cell">DesktopConsole.tsx<br />styles.css</td>
+          </tr>
+          <tr>
+            <td><span class="sev p1">P1</span></td>
+            <td><b>信息台账</b></td>
+            <td>存储、二维码、策略三块信息密度不均。</td>
+            <td>统一为「台账卡」：等宽数字 + 斜纹进度条 + 点线规则列表。</td>
+            <td class="mono-cell">DesktopConsole.tsx<br />styles.css</td>
+          </tr>
+          <tr>
+            <td><span class="sev p1">P1</span></td>
+            <td><b>服务设置</b></td>
+            <td>字段长列表，缺少分组与说明层级。</td>
+            <td>按「站点 / 访问 / 存储 / 共享 / 外观」分组；说明文字右置；管理网卡并入访问组。</td>
+            <td class="mono-cell">DesktopConsole.tsx<br />styles.css</td>
+          </tr>
+          <tr>
+            <td><span class="sev p1">P1</span></td>
+            <td><b>门户表格</b></td>
+            <td>表格样式接近通用后台，文件与文件夹仅靠颜色区分。</td>
+            <td>文件夹改为「资料袋」标签，文件用折角图标 + 墨色加粗；时间统一等宽；操作列弱化。</td>
+            <td class="mono-cell">portal/WebPortal.tsx<br />styles.css</td>
+          </tr>
+          <tr>
+            <td><span class="sev p1">P1</span></td>
+            <td><b>手机列表</b></td>
+            <td>卡片信息顺序与桌面表格不一致。</td>
+            <td>统一为「名称 → 类型/大小/时间 → 操作」三段；保留 44px 触控高度。</td>
+            <td class="mono-cell">portal/WebPortal.tsx<br />styles.css</td>
+          </tr>
+          <tr>
+            <td><span class="sev p2">P2</span></td>
+            <td><b>夜间模式</b></td>
+            <td>仅支持跟随系统，缺少深色纸感方案。</td>
+            <td>新增「夜航」令牌组：深纸底、暖灰墨、降饱和邮戳红；与日间共用组件。</td>
+            <td class="mono-cell">styles.css<br />theme.ts</td>
+          </tr>
+          <tr>
+            <td><span class="sev p2">P2</span></td>
+            <td><b>微动效</b></td>
+            <td>只有悬浮变暗。</td>
+            <td>进入错峰上浮、复制邮戳按压、状态点呼吸；尊重减少动态效果设置。</td>
+            <td class="mono-cell">styles.css</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 06 实施 ============ -->
+  <section class="block" id="plan">
+    <div class="sec-head">
+      <div class="sec-no">06 / PLAN</div>
+      <div>
+        <h2 class="sec-title">三个批次，可独立验收。</h2>
+        <p class="sec-sub">
+          每批都以「可回滚」为前提：先落令牌与字体，再改结构，最后补状态与动效。
+          不引入新的组件库或运行时依赖。
+        </p>
+      </div>
+    </div>
+
+    <div class="phase-grid">
+      <article class="phase">
+        <div class="phase-head"><b>P0</b><span>Foundation</span></div>
+        <h4>令牌与字体落地</h4>
+        <ul>
+          <li>建立颜色 / 字体 / 间距令牌，映射 Semi 变量</li>
+          <li>桌面端与门户端共享同一份令牌</li>
+          <li>调整主窗口报头与三张协议卡</li>
+          <li>窗口收紧至 960×700：只降间距档位，字号不变</li>
+          <li>验收：日间模式下无颜色回归、无对比度问题、无纵向滚动条</li>
+        </ul>
+      </article>
+      <article class="phase">
+        <div class="phase-head"><b>P1</b><span>Structure</span></div>
+        <h4>信息结构与两端统一</h4>
+        <ul>
+          <li>信息台账卡（存储 / 取件码 / 规则）</li>
+          <li>设置弹窗分组与说明层级</li>
+          <li>门户表格与手机卡片同源规则</li>
+          <li>验收：1024 / 1280 / 390px 三档无溢出</li>
+        </ul>
+      </article>
+      <article class="phase">
+        <div class="phase-head"><b>P2</b><span>Polish</span></div>
+        <h4>夜间模式与微动效</h4>
+        <ul>
+          <li>夜航令牌组，跟随系统可覆盖</li>
+          <li>进入、复制、状态切换三处动效</li>
+          <li>可访问性核查：对比度、焦点、减少动效</li>
+          <li>验收：两套主题截图对照一致</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 07 可行性与风险 ============ -->
+  <section class="block" id="risk">
+    <div class="sec-head">
+      <div class="sec-no">07 / FEASIBILITY</div>
+      <div>
+        <h2 class="sec-title">可行性结论与技术风险。</h2>
+        <p class="sec-sub">
+          现有工程已经具备全部前置条件：CSS 变量体系、Semi 主题覆盖能力、自绘标题栏、
+          双入口构建链。改造属于纯前端视觉层，风险集中在字体可用性与细节一致性。
+        </p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3>Why it works / 可行性依据</h3>
+        <ul class="accept-list">
+          <li><span class="num">1</span><div><b>已有令牌基础。</b>纸张主题已使用 CSS 变量与颗粒纹理，只需扩展与重命名，不需要推翻。</div></li>
+          <li><span class="num">2</span><div><b>Semi UI 可主题化。</b>通过覆盖 <code>--semi-color-*</code> 与组件级类名即可统一，无需 fork 组件。</div></li>
+          <li><span class="num">3</span><div><b>双入口共享样式。</b>桌面端与门户端引用同一份 <code>styles.css</code>，改一次即两端生效。</div></li>
+          <li><span class="num">4</span><div><b>无新增依赖。</b>字体使用系统字体栈，纹理使用内联 SVG，动效使用 CSS。</div></li>
+          <li><span class="num">5</span><div><b>不动业务逻辑。</b>Rust 服务、协议、存储结构完全不受影响，可灰度发布。</div></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h3>Risks &amp; mitigations / 风险与对策</h3>
+        <ul class="risk-list">
+          <li><span class="num">A</span><div><b>宋体渲染差异。</b>不同 Windows 版本的宋体字重与字面不一致。对策：标题字重固定 600，字号留足行高，避免细体大字号。</div></li>
+          <li><span class="num">B</span><div><b>等宽字体缺失。</b>部分环境没有 Cascadia Mono。对策：以 Consolas、Courier New 兜底，并限定等宽字仅用于数据。</div></li>
+          <li><span class="num">C</span><div><b>对比度不足。</b>纸底上的浅色辅助文字容易偏低。对策：辅助文字统一加深至 4.5:1 以上，状态色不单独承载信息。</div></li>
+          <li><span class="num">D</span><div><b>纹理干扰阅读。</b>颗粒纹理叠加到卡片会降低清晰度。对策：纹理只作用于页面底色，卡片保持纯色。</div></li>
+          <li><span class="num">E</span><div><b>弹窗高度溢出。</b>720p 屏幕下设置项较多。对策：弹窗内容区独立滚动，分组吸顶，底部按钮固定。</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:22px;">
+      <h3>Acceptance / 验收标准</h3>
+      <ul class="accept-list">
+        <li><span class="num">✓</span><div>桌面端在 960×700 与最小 920×640 下无横向滚动、无纵向滚动条，卡片按钮行齐平。</div></li>
+        <li><span class="num">✓</span><div>网页端在 1280px 与 390px 下，文件 / 文件夹区分清晰，表格与卡片信息顺序一致。</div></li>
+        <li><span class="num">✓</span><div>日间与夜间两套主题共用组件，切换后无硬编码颜色残留。</div></li>
+        <li><span class="num">✓</span><div>正文与辅助文字对比度 ≥ 4.5:1，焦点态可见，键盘可完成主要操作。</div></li>
+        <li><span class="num">✓</span><div>开启「减少动态效果」后，页面无位移或旋转动画，功能不受影响。</div></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span class="brandline">飞递局域网文件服务</span>
+    <span class="mono-cell">UI Redesign Proposal · 静态效果图 · 2026-11</span>
+    <span class="fin">End of document</span>
+  </footer>
+</main>
+
+<script>
+  // 效果图主题切换：只作用于 .stage，便于日间 / 夜间对照
+  (function () {
+    var buttons = document.querySelectorAll('.toggle button');
+    var stages = document.querySelectorAll('.stage');
+
+    function setTheme(theme) {
+      stages.forEach(function (stage) {
+        stage.classList.toggle('night', theme === 'night');
+      });
+      buttons.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.theme === theme));
+      });
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setTheme(btn.dataset.theme);
+      });
+    });
+
+    // 二维码示意：固定图案，非真实编码
+    var qr = document.querySelector('.qr');
+    if (qr) {
+      var pattern = [
+        '111111100000011111111',
+        '100000100000010000001',
+        '101110101110010111101',
+        '101110100010010111101',
+        '101110101110010111101',
+        '100000100000010000001',
+        '111111101010111111111',
+        '000000000000000000000',
+        '110101111011010011010',
+        '001100001100101100001',
+        '111011101011110101101',
+        '000000000000000000000',
+        '111111101010110101011',
+        '100000100110001010100',
+        '101110101010111011011',
+        '101110100100100110001',
+        '101110101110110101101',
+        '100000100000010010010',
+        '111111101010111101101',
+        '000000001100000000000',
+        '110101101011011010110'
+      ];
+      var frag = document.createDocumentFragment();
+      pattern.join('').split('').forEach(function (cell) {
+        var i = document.createElement('i');
+        if (cell === '1') i.className = 'on';
+        frag.appendChild(i);
+      });
+      qr.appendChild(frag);
+    }
+  })();
+</script>
+</body>
+</html>
