@@ -1,5 +1,10 @@
-# Build output
-artifacts/
+# 构建产物
+desktop/artifacts/
+desktop/dist/
+desktop/.portal-build/
+desktop/node_modules/
+desktop/src-tauri/target/
+desktop/ferry-server/target/
 
 # IDE
 .vs/
@@ -8,24 +13,8 @@ artifacts/
 *.user
 *.suo
 
-# Logs & local runtime state
+# 日志与本地运行时状态
 *.log
 *.tmp
-.lineguard/
-
-# OS / tooling
 Thumbs.db
 .DS_Store
-
-# Tauri desktop (desktop/)
-desktop/node_modules/
-desktop/dist/
-desktop/src-tauri/target/
-desktop/artifacts/
-desktop/lineguard-server/target/
-desktop/lineguard-scan/target/
-desktop/lineguard-print/target/
-
-# React 前端中间产物与旧版前端备份
-desktop/.portal-build/
-desktop/_backup-vue-20261110/
