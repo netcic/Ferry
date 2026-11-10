@@ -37,7 +37,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--semi-color-border);
+  border-bottom: none;
   background: var(--semi-color-bg-0);
   user-select: none;
 }
@@ -721,7 +721,7 @@ body,
 /* 标题栏透明，直接透出 .desktop 的纸张底色与颗粒纹理，与内容页完全一致 */
 .titlebar {
   background: transparent;
-  border-bottom-color: var(--paper-line);
+  border-bottom-color: transparent;
 }
 
 .brand-tag {
