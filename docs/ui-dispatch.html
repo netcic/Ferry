@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>飞递 · DISPATCH 投递站设计方案</title>
+<style>
+  :root{
+    --dp-bg:#F5F1E8;        /* 米白纸板 */
+    --dp-card:#FFFDF7;      /* 卡片白 */
+    --dp-ink:#16150F;       /* 粗黑 */
+    --dp-ink-2:#5A5648;
+    --dp-blue:#2B5CE6;      /* 电光蓝：主行动 */
+    --dp-yellow:#FFD23F;    /* 安全黄：强调 */
+    --dp-coral:#FF5A48;     /* 珊瑚红：警示/关闭 */
+    --dp-mint:#2FBF71;      /* 薄荷绿：运行中 */
+    --dp-lilac:#C9B8FF;     /* 淡紫：辅助色块 */
+    --dp-mono:"Cascadia Mono","JetBrains Mono","Sarasa Mono SC","Microsoft YaHei UI",monospace;
+    --dp-cn:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;
+    --dp-shadow:4px 4px 0 var(--dp-ink);
+    --dp-shadow-sm:3px 3px 0 var(--dp-ink);
+    --dp-border:2px solid var(--dp-ink);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--dp-bg);color:var(--dp-ink);font-family:var(--dp-cn);font-size:14px;line-height:1.6;
+    background-image:radial-gradient(rgba(22,21,15,.07) 1.2px,transparent 1.2px);background-size:22px 22px}
+  .wrap{max-width:1180px;margin:0 auto;padding:48px 32px 96px}
+
+  .doc-kicker{display:inline-block;font-family:var(--dp-mono);font-size:11px;font-weight:700;letter-spacing:.3em;background:var(--dp-ink);color:var(--dp-yellow);padding:4px 14px;text-transform:uppercase}
+  .doc-title{font-size:64px;font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:18px 0 10px}
+  .doc-title .hl{background:var(--dp-blue);color:#fff;padding:0 14px;display:inline-block;transform:rotate(-1.5deg);box-shadow:var(--dp-shadow)}
+  .doc-title .yl{background:var(--dp-yellow);padding:0 14px;display:inline-block;transform:rotate(1deg);box-shadow:var(--dp-shadow)}
+  .doc-sub{color:var(--dp-ink-2);max-width:780px;font-size:14px;margin-top:14px}
+  .doc-sub b{color:var(--dp-ink)}
+  .doc-rule{height:3px;background:var(--dp-ink);margin:30px 0 40px;position:relative}
+  .doc-rule::after{content:"";position:absolute;right:0;top:-5px;width:60px;height:13px;background:repeating-linear-gradient(90deg,var(--dp-coral) 0 8px,transparent 8px 16px)}
+
+  h2.sec{font-size:26px;font-weight:900;margin:56px 0 6px;letter-spacing:.02em}
+  h2.sec::before{content:"■ ";color:var(--dp-blue)}
+  .sec-note{color:var(--dp-ink-2);font-size:12.5px;margin-bottom:18px}
+
+  .tokens{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .tk{background:var(--dp-card);border:var(--dp-border);box-shadow:var(--dp-shadow-sm);padding:12px 14px;font-size:12px}
+  .tk .sw{display:inline-block;width:16px;height:16px;border:2px solid var(--dp-ink);vertical-align:-3px;margin-right:8px}
+  .tk code{font-family:var(--dp-mono);font-weight:700;font-size:11.5px}
+  .tk .nm{color:var(--dp-ink-2);margin-top:4px}
+
+  .fig-cap{font-family:var(--dp-mono);font-size:11px;font-weight:700;letter-spacing:.2em;margin:0 0 10px;text-transform:uppercase}
+  .fig-cap b{background:var(--dp-yellow);border:2px solid var(--dp-ink);padding:0 8px;margin-right:6px}
+  .stage{background:var(--dp-lilac);border:3px solid var(--dp-ink);box-shadow:8px 8px 0 var(--dp-ink);padding:30px;display:flex;justify-content:center;overflow:auto;
+    background-image:radial-gradient(rgba(22,21,15,.12) 1.2px,transparent 1.2px);background-size:18px 18px}
+  figure{margin:0 0 12px}
+
+  /* ============ 桌面主控制台 960×594 ============ */
+  .win{width:960px;height:594px;flex:none;background:var(--dp-bg);border:3px solid var(--dp-ink);box-shadow:10px 10px 0 var(--dp-ink);display:flex;flex-direction:column;overflow:hidden;
+    background-image:radial-gradient(rgba(22,21,15,.06) 1.2px,transparent 1.2px);background-size:20px 20px}
+  .tb{height:60px;flex:none;display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;background:var(--dp-yellow);border-bottom:3px solid var(--dp-ink)}
+  .tb .logo{width:32px;height:32px;background:var(--dp-ink);color:var(--dp-yellow);display:grid;place-items:center;font-family:var(--dp-mono);font-size:16px;font-weight:700;border:2px solid var(--dp-ink);box-shadow:2px 2px 0 rgba(22,21,15,.35)}
+  .tb .name{font-size:16px;font-weight:900;letter-spacing:.02em}
+  .tb .ver{font-family:var(--dp-mono);font-size:11px;font-weight:700;background:var(--dp-card);border:2px solid var(--dp-ink);padding:0 7px;transform:rotate(-2deg)}
+  .tb .sp{flex:1}
+  .tb-link{font-size:12.5px;font-weight:700;padding:5px 12px;background:var(--dp-card);border:2px solid var(--dp-ink);box-shadow:var(--dp-shadow-sm);cursor:pointer;transition:transform .08s,box-shadow .08s}
+  .tb-link:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--dp-ink)}
+  .tb-link:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--dp-ink)}
+  .tb-link.blue{background:var(--dp-blue);color:#fff}
+  .tb-ctl{width:52px;height:60px;display:grid;place-items:center;font-size:15px;font-weight:900;cursor:pointer;border-left:2px solid var(--dp-ink)}
+  .tb-ctl:hover{background:rgba(255,255,255,.4)}
+  .tb-ctl.close{background:var(--dp-coral);color:#fff}
+  .tb-ctl.close:hover{background:#e64433}
+
+  .bay{flex:1;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .row3.top{flex:1.16;min-height:0}
+  .row3.bottom{flex:1;min-height:0}
+  .u{background:var(--dp-card);border:var(--dp-border);box-shadow:var(--dp-shadow);padding:10px 12px;display:flex;flex-direction:column;position:relative}
+  .u-tag{position:absolute;top:-11px;left:10px;font-family:var(--dp-mono);font-size:9.5px;font-weight:700;letter-spacing:.18em;background:var(--dp-ink);color:#fff;padding:1px 8px;text-transform:uppercase}
+  .u-tag.blue{background:var(--dp-blue)}
+  .u-tag.coral{background:var(--dp-coral)}
+  .u-name{font-size:17px;font-weight:900;margin-top:4px}
+  .u-state{margin-left:auto;font-family:var(--dp-mono);font-size:10px;font-weight:700;border:2px solid var(--dp-ink);padding:0 7px;transform:rotate(2deg);white-space:nowrap}
+  .u-state.run{background:var(--dp-mint);color:#fff}
+  .u-state.idle{background:var(--dp-yellow)}
+  .u-top{display:flex;align-items:center;gap:8px}
+  .u-addr{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .u-label{font-family:var(--dp-mono);font-size:10px;font-weight:700;color:var(--dp-ink-2);width:56px;flex:none;letter-spacing:.06em}
+  .u-val{font-family:var(--dp-mono);font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;background:#F0EBDD;border:1.5px solid var(--dp-ink);padding:1px 6px}
+  .u-copy{font-family:var(--dp-mono);font-size:10px;font-weight:700;background:var(--dp-yellow);border:2px solid var(--dp-ink);box-shadow:2px 2px 0 var(--dp-ink);padding:1px 7px;cursor:pointer;white-space:nowrap;flex:none;transition:transform .08s,box-shadow .08s}
+  .u-copy:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--dp-ink)}
+  .u-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:9px}
+  .btn{font-size:12px;font-weight:700;padding:5px 14px;background:var(--dp-card);border:var(--dp-border);box-shadow:var(--dp-shadow-sm);cursor:pointer;transition:transform .08s,box-shadow .08s;letter-spacing:.02em}
+  .btn:hover{background:#F0EBDD}
+  .btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--dp-ink)}
+  .btn.solid{background:var(--dp-blue);color:#fff}
+  .btn.solid:hover{background:#1f4ccc}
+  .btn.danger:hover{background:var(--dp-coral);color:#fff}
+  .switch{width:36px;height:20px;background:var(--dp-mint);border:2px solid var(--dp-ink);position:relative;cursor:pointer;flex:none;box-shadow:2px 2px 0 var(--dp-ink)}
+  .switch::after{content:"";position:absolute;top:1px;right:1px;width:12px;height:12px;background:#fff;border:2px solid var(--dp-ink)}
+  .metric{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+  .metric .big{font-size:34px;font-weight:900;letter-spacing:-.02em}
+  .metric .unit{font-family:var(--dp-mono);font-size:11px;font-weight:700;color:var(--dp-ink-2)}
+  .bar{height:12px;border:2px solid var(--dp-ink);background:#F0EBDD;margin-top:8px;position:relative}
+  .bar i{display:block;height:100%;width:43%;background:repeating-linear-gradient(45deg,var(--dp-blue) 0 8px,#4d78f0 8px 16px);border-right:2px solid var(--dp-ink)}
+  .u-kv{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1.5px dashed rgba(22,21,15,.3)}
+  .u-kv b{font-family:var(--dp-mono);font-weight:700}
+  .qrbox{display:flex;gap:10px;align-items:center;margin-top:8px}
+  .qr{width:84px;height:84px;flex:none;background:#fff;border:var(--dp-border);box-shadow:var(--dp-shadow-sm);padding:5px;display:grid;grid-template-columns:repeat(21,1fr);transform:rotate(-2deg)}
+  .qr i.on{background:var(--dp-ink)}
+  .qr-txt{font-size:11.5px;color:var(--dp-ink-2)}
+  .qr-txt .u-val{font-size:11px;background:var(--dp-yellow)}
+
+  /* ============ 设置弹窗 ============ */
+  .modal{width:600px;flex:none;background:var(--dp-bg);border:3px solid var(--dp-ink);box-shadow:10px 10px 0 var(--dp-ink);overflow:hidden}
+  .m-head{display:flex;align-items:center;padding:12px 16px;background:var(--dp-blue);color:#fff;border-bottom:3px solid var(--dp-ink);font-size:17px;font-weight:900}
+  .m-head .x{margin-left:auto;width:28px;height:28px;display:grid;place-items:center;background:var(--dp-card);color:var(--dp-ink);border:2px solid var(--dp-ink);font-weight:900;cursor:pointer}
+  .m-body{padding:6px 18px 16px}
+  .m-sec{font-family:var(--dp-mono);font-size:10.5px;font-weight:700;letter-spacing:.26em;margin:16px 0 8px;text-transform:uppercase;display:inline-block;background:var(--dp-yellow);border:2px solid var(--dp-ink);padding:1px 10px}
+  .f-row{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;padding:5px 0}
+  .f-row label{font-size:12.5px;font-weight:700}
+  .f-in{background:var(--dp-card);border:var(--dp-border);padding:6px 10px;font-family:var(--dp-mono);font-size:12.5px;font-weight:700;box-shadow:2px 2px 0 var(--dp-ink)}
+  .f-in.drop{display:flex;justify-content:space-between}
+  .f-in.drop span{color:var(--dp-blue)}
+  .f-check{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;padding:4px 0}
+  .cb{width:18px;height:18px;background:var(--dp-card);border:var(--dp-border);display:grid;place-items:center;font-size:11px;box-shadow:2px 2px 0 var(--dp-ink)}
+  .cb.on{background:var(--dp-mint);color:#fff}
+  .m-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:3px solid var(--dp-ink);background:var(--dp-card)}
+
+  /* ============ Web 门户 ============ */
+  .portal{width:960px;flex:none;background:var(--dp-bg);border:3px solid var(--dp-ink);box-shadow:10px 10px 0 var(--dp-ink);overflow:hidden}
+  .p-top{height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--dp-ink);border-bottom:3px solid var(--dp-ink)}
+  .p-top .logo{width:28px;height:28px;background:var(--dp-yellow);color:var(--dp-ink);display:grid;place-items:center;font-family:var(--dp-mono);font-weight:700;border:2px solid var(--dp-yellow)}
+  .p-top b{color:#fff;font-size:15px;font-weight:900}
+  .p-tabs{display:flex;gap:8px;margin-left:10px}
+  .p-tab{font-size:12px;font-weight:700;color:#fff;padding:4px 14px;border:2px solid transparent;cursor:pointer}
+  .p-tab.on{background:var(--dp-yellow);color:var(--dp-ink);border:2px solid var(--dp-yellow);box-shadow:2px 2px 0 rgba(255,255,255,.35)}
+  .chip{font-family:var(--dp-mono);font-size:10.5px;font-weight:700;background:var(--dp-card);border:2px solid var(--dp-ink);padding:1px 8px}
+  .p-body{padding:16px 18px}
+  .p-crumb{font-family:var(--dp-mono);font-size:12px;font-weight:700;margin-bottom:12px;display:inline-block;background:var(--dp-card);border:var(--dp-border);box-shadow:var(--dp-shadow-sm);padding:3px 10px}
+  .p-crumb b{color:var(--dp-blue)}
+  table.files{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;background:var(--dp-card);border:var(--dp-border);box-shadow:var(--dp-shadow)}
+  .files th{font-family:var(--dp-mono);font-size:10px;font-weight:700;letter-spacing:.2em;text-align:left;padding:9px 12px;background:var(--dp-ink);color:#fff;text-transform:uppercase}
+  .files td{padding:9px 12px;border-top:1.5px solid var(--dp-ink);color:var(--dp-ink-2)}
+  .files td.nm{font-weight:700;color:var(--dp-ink)}
+  .files td.nm.dir{color:var(--dp-blue)}
+  .files td .mono{font-family:var(--dp-mono);font-size:11.5px;font-weight:700}
+  .files tr:hover td{background:#F0EBDD}
+
+  /* ============ 手机 ============ */
+  .phone{width:320px;flex:none;background:var(--dp-bg);border:3px solid var(--dp-ink);box-shadow:10px 10px 0 var(--dp-ink);overflow:hidden}
+  .ph-top{padding:12px 14px;background:var(--dp-yellow);border-bottom:3px solid var(--dp-ink);font-size:14px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .ph-list{padding:12px;display:flex;flex-direction:column;gap:10px}
+  .ph-card{background:var(--dp-card);border:var(--dp-border);box-shadow:var(--dp-shadow-sm);padding:10px 12px}
+  .ph-card .nm{font-size:13.5px;font-weight:700}
+  .ph-card .nm.dir{color:var(--dp-blue)}
+  .ph-card .meta{font-family:var(--dp-mono);font-size:10.5px;font-weight:700;color:var(--dp-ink-2);margin-top:3px}
+
+  @media (max-width:1060px){.win,.portal{transform:scale(.72);transform-origin:top center;margin-bottom:-160px}}
+  @media (max-width:760px){.win,.portal{transform:scale(.46);margin-bottom:-320px}.doc-title{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="doc-kicker">FERRY · UI REDESIGN · v3</div>
+  <h1 class="doc-title"><span class="hl">DISPATCH</span><br><span class="yl">投递站</span></h1>
+  <p class="doc-sub">新粗野主义（Neo-Brutalism）：<b>粗黑描边、硬偏移投影、高饱和色块</b>。每个协议卡是一张「工单」，状态是斜贴的印章，按钮按下去会真的「陷进去」（位移 + 投影归零）。
+  米白纸板底 + 电光蓝主行动 + 安全黄强调 + 珊瑚红警示——像一张贴在仓库公告板上的投递单，<b>信息即告示，操作即盖章</b>。</p>
+  <div class="doc-rule"></div>
+
+  <h2 class="sec">设计令牌 TOKENS</h2>
+  <p class="sec-note">全部可映射为 styles.css 变量与 Semi 主题变量；圆角归零、阴影无模糊，零依赖。</p>
+  <div class="tokens">
+    <div class="tk"><span class="sw" style="background:#F5F1E8"></span><code>--dp-bg #F5F1E8</code><div class="nm">米白纸板 + 点阵纹理</div></div>
+    <div class="tk"><span class="sw" style="background:#16150F"></span><code>--dp-ink #16150F</code><div class="nm">粗黑：2–3px 描边与投影</div></div>
+    <div class="tk"><span class="sw" style="background:#2B5CE6"></span><code>--dp-blue #2B5CE6</code><div class="nm">电光蓝：主按钮/链接</div></div>
+    <div class="tk"><span class="sw" style="background:#FFD23F"></span><code>--dp-yellow #FFD23F</code><div class="nm">安全黄：标题栏/强调</div></div>
+    <div class="tk"><span class="sw" style="background:#FF5A48"></span><code>--dp-coral #FF5A48</code><div class="nm">珊瑚红：关闭/警示</div></div>
+    <div class="tk"><span class="sw" style="background:#2FBF71"></span><code>--dp-mint #2FBF71</code><div class="nm">薄荷绿：运行中印章</div></div>
+    <div class="tk"><span class="sw" style="background:#C9B8FF"></span><code>--dp-lilac #C9B8FF</code><div class="nm">淡紫：辅助色块（展示底板）</div></div>
+    <div class="tk"><code>4px 4px 0 / 3px 3px 0</code><div class="nm">硬投影（无模糊），active 归零</div></div>
+    <div class="tk"><code>border: 2–3px solid ink</code><div class="nm">全组件描边，圆角 0</div></div>
+    <div class="tk"><code>Cascadia Mono 700</code><div class="nm">等宽粗体：地址/数字/标签</div></div>
+    <div class="tk"><code>transform: rotate(±2deg)</code><div class="nm">印章/版本号的手贴感</div></div>
+    <div class="tk"><code>:active translate(3px,3px)</code><div class="nm">按钮「按下去」位移反馈</div></div>
+  </div>
+
+  <h2 class="sec">效果图</h2>
+
+  <p class="fig-cap"><b>FIG A</b> 桌面主控制台 · 960×594（与实际窗口同尺寸）</p>
+  <div class="stage">
+    <div class="win">
+      <div class="tb">
+        <div class="logo">⌁</div>
+        <span class="name">飞递局域网文件服务</span>
+        <span class="ver">v0.2.3</span>
+        <span class="sp"></span>
+        <span class="tb-link">打开网页</span><span class="tb-link blue">服务设置</span>
+        <span class="tb-ctl">–</span><span class="tb-ctl">▢</span><span class="tb-ctl close">×</span>
+      </div>
+      <div class="bay">
+        <div class="row3 top">
+          <div class="u">
+            <span class="u-tag blue">HTTP · 工单 01</span>
+            <div class="u-top"><span class="u-name">网页投递</span><span class="u-state run">运行中</span></div>
+            <div class="u-addr"><span class="u-label">本机</span><span class="u-val">http://127.0.0.1:8109</span><span class="u-copy">复制</span></div>
+            <div class="u-addr"><span class="u-label">局域网</span><span class="u-val">http://192.168.1.4:8109</span><span class="u-copy">复制</span></div>
+            <div class="u-foot"><button class="btn danger">停止服务</button><button class="btn">重启</button></div>
+          </div>
+          <div class="u">
+            <span class="u-tag">DAV · 工单 02</span>
+            <div class="u-top"><span class="u-name">WebDAV 挂载</span><span class="u-state run">已挂载</span></div>
+            <div class="u-addr"><span class="u-label">地址</span><span class="u-val">http://192.168.1.4:8109/dav</span><span class="u-copy">复制</span></div>
+            <div class="u-addr"><span class="u-label">路径</span><span class="u-val">/dav</span></div>
+            <div class="u-foot"><span class="switch"></span><button class="btn">复制挂载地址</button></div>
+          </div>
+          <div class="u">
+            <span class="u-tag coral">SMB · 工单 03</span>
+            <div class="u-top"><span class="u-name">网络共享</span><span class="u-state idle">共享中</span></div>
+            <div class="u-addr"><span class="u-label">地址</span><span class="u-val">\\192.168.1.4\Ferry</span><span class="u-copy">复制</span></div>
+            <div class="u-addr"><span class="u-label">端口·名</span><span class="u-val">445 · Ferry</span></div>
+            <div class="u-foot"><button class="btn danger">停止共享</button><button class="btn solid">打开共享</button></div>
+          </div>
+        </div>
+        <div class="row3 bottom">
+          <div class="u">
+            <span class="u-tag">VOLUME D:</span>
+            <div class="u-top"><span class="u-name" style="font-size:14px">存储台账</span></div>
+            <div class="metric"><span class="big">48.8</span><span class="unit">MB 已用 · 剩 60.5 GB</span></div>
+            <div class="bar"><i></i></div>
+            <div class="u-foot"><button class="btn">打开存储目录</button></div>
+          </div>
+          <div class="u">
+            <span class="u-tag blue">SCAN TO FETCH</span>
+            <div class="u-top"><span class="u-name" style="font-size:14px">取件码</span></div>
+            <div class="qrbox">
+              <div class="qr" id="qr"></div>
+              <div class="qr-txt">扫码取件<br><span class="u-val">http://192.168.1.4:8109</span><br>同一 Wi-Fi，直达网页</div>
+            </div>
+          </div>
+          <div class="u">
+            <span class="u-tag">POLICY</span>
+            <div class="u-top"><span class="u-name" style="font-size:14px">投递规则</span></div>
+            <div style="margin-top:4px">
+              <div class="u-kv">匿名上传 <b>允许</b></div>
+              <div class="u-kv">匿名限流 <b>60/min</b></div>
+              <div class="u-kv">回收站 <b>30 天</b></div>
+              <div class="u-kv">单文件 <b>4096 MB</b></div>
+              <div class="u-kv">空间配额 <b>不限</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="fig-cap" style="margin-top:34px"><b>FIG B</b> 服务设置 · 分组与「管理网卡」</p>
+  <div class="stage">
+    <div class="modal">
+      <div class="m-head">服务设置 <span class="x">×</span></div>
+      <div class="m-body">
+        <div class="m-sec">网络 NETWORK</div>
+        <div class="f-row"><label>HTTP 端口</label><div class="f-in">8109</div></div>
+        <div class="f-row"><label>管理网卡</label><div class="f-in drop">以太网 · 192.168.1.4 <span>▾</span></div></div>
+        <div class="m-sec">共享 SHARE</div>
+        <div class="f-row"><label>存储目录</label><div class="f-in">D:\Downloads\共享</div></div>
+        <div class="f-row"><label>共享名</label><div class="f-in">Ferry</div></div>
+        <div class="f-check"><span class="cb on">✓</span>允许匿名上传</div>
+        <div class="f-check"><span class="cb on">✓</span>启用 WebDAV 挂载</div>
+        <div class="m-sec">限额 LIMITS</div>
+        <div class="f-row"><label>匿名限流</label><div class="f-in">60 次/分钟</div></div>
+        <div class="f-row"><label>回收站保留</label><div class="f-in">30 天</div></div>
+        <div class="f-row"><label>单文件上限</label><div class="f-in">4096 MB</div></div>
+      </div>
+      <div class="m-foot"><button class="btn">取消</button><button class="btn solid">保存并应用</button></div>
+    </div>
+  </div>
+
+  <p class="fig-cap" style="margin-top:34px"><b>FIG C</b> Web 门户 · 文件页</p>
+  <div class="stage">
+    <div class="portal">
+      <div class="p-top">
+        <div class="logo">⌁</div><b>飞递</b>
+        <div class="p-tabs"><span class="p-tab on">文件</span><span class="p-tab">上传</span><span class="p-tab">回收站</span><span class="p-tab">日志</span></div>
+        <span style="flex:1"></span><span class="chip">访客 · 192.168.1.9</span>
+      </div>
+      <div class="p-body">
+        <div class="p-crumb">位置 <b>/共享/项目/设计稿</b> · 23 项</div>
+        <table class="files">
+          <tr><th>名称</th><th style="width:120px">大小</th><th style="width:170px">修改时间</th></tr>
+          <tr><td class="nm dir">▸ 参考资料</td><td><span class="mono">—</span></td><td><span class="mono">11-11 09:12</span></td></tr>
+          <tr><td class="nm dir">▸ 输出-pdf</td><td><span class="mono">—</span></td><td><span class="mono">11-10 18:40</span></td></tr>
+          <tr><td class="nm">首页-v3.fig</td><td><span class="mono">12.4 MB</span></td><td><span class="mono">11-11 10:02</span></td></tr>
+          <tr><td class="nm">品牌手册.pdf</td><td><span class="mono">3.8 MB</span></td><td><span class="mono">11-10 17:25</span></td></tr>
+          <tr><td class="nm">报价单-final.xlsx</td><td><span class="mono">88 KB</span></td><td><span class="mono">11-09 15:47</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <p class="fig-cap" style="margin-top:34px"><b>FIG D</b> 手机门户 · 320px 卡片列表</p>
+  <div class="stage">
+    <div class="phone">
+      <div class="ph-top">飞递 · 文件<span style="margin-left:auto" class="chip">访客</span></div>
+      <div class="ph-list">
+        <div class="ph-card"><div class="nm dir">▸ 参考资料</div><div class="meta">文件夹 · 11-11 09:12</div></div>
+        <div class="ph-card"><div class="nm dir">▸ 输出-pdf</div><div class="meta">文件夹 · 11-10 18:40</div></div>
+        <div class="ph-card"><div class="nm">首页-v3.fig</div><div class="meta">12.4 MB · 11-11 10:02</div></div>
+        <div class="ph-card"><div class="nm">品牌手册.pdf</div><div class="meta">3.8 MB · 11-10 17:25</div></div>
+        <div class="ph-card"><div class="nm">报价单-final.xlsx</div><div class="meta">88 KB · 11-09 15:47</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">落地映射</h2>
+  <p class="sec-note">结构沿用 DesktopConsole.tsx 现有类名：卡片加 border 与硬投影、圆角归零；Semi 变量 --semi-color-primary → 电光蓝、--semi-color-success → 薄荷绿；按钮 :active 位移 3px；地址块用等宽粗体 + 米色底。改动集中在 styles.css，交互逻辑零改动。</p>
+
+</div>
+<script>
+(function(){
+  var q=document.getElementById('qr');if(!q)return;var s=8109;
+  function rnd(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}
+  for(var y=0;y<21;y++)for(var x=0;x<21;x++){
+    var i=document.createElement('i');
+    var eye=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);
+    if(eye){var lx=x<7?x:(x>13?x-14:x),ly=y<7?y:y-14;i.className=(lx===0||lx===6||ly===0||ly===6||(lx>1&&lx<5&&ly>1&&ly<5))?'on':''}
+    else if(rnd()<0.45)i.className='on';
+    q.appendChild(i);
+  }
+})();
+</script>
+</body>
+</html>

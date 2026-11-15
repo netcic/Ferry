@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>飞递 · Rack Ops 设计方案效果图</title>
+<style>
+  :root{
+    /* Rack Ops 令牌 */
+    --rk-bg:#101216;        /* 机柜背景 */
+    --rk-rack:#16181D;      /* 机架面板 */
+    --rk-unit:#1B1E24;      /* 1U 单元 */
+    --rk-unit-hi:#22262E;   /* 单元 hover */
+    --rk-rail:#0B0C0F;      /* 导轨 */
+    --rk-line:#2A2F38;      /* 分割 */
+    --rk-line-soft:#20242B;
+    --rk-ink:#E8E6DF;       /* 主文字(暖白) */
+    --rk-ink-2:#9BA1AB;     /* 次文字 */
+    --rk-ink-3:#5C636D;     /* 丝印 */
+    --rk-amber:#F2A33C;     /* 琥珀信号 */
+    --rk-teal:#38D2B4;      /* 磷青:运行中 */
+    --rk-red:#E1553F;       /* 告警 */
+    --rk-mono:"Cascadia Mono","JetBrains Mono","Sarasa Mono SC","Microsoft YaHei UI",monospace;
+    --rk-cn:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;
+    --rk-narrow:"Bahnschrift","DIN Alternate","Microsoft YaHei UI",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:#0A0B0D;color:var(--rk-ink);font-family:var(--rk-cn);
+    font-size:14px;line-height:1.6;
+    background-image:radial-gradient(1200px 500px at 70% -10%,#14161b 0%,#0a0b0d 60%);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:48px 32px 96px}
+
+  /* ---------- 文档头 ---------- */
+  .doc-kicker{font-family:var(--rk-mono);font-size:11px;letter-spacing:.35em;color:var(--rk-amber);text-transform:uppercase}
+  .doc-title{font-family:var(--rk-narrow);font-size:56px;font-weight:600;letter-spacing:.06em;margin:10px 0 6px;text-transform:uppercase}
+  .doc-title em{font-style:normal;color:var(--rk-teal)}
+  .doc-sub{color:var(--rk-ink-2);max-width:760px;font-size:14px}
+  .doc-sub b{color:var(--rk-ink);font-weight:600}
+  .doc-rule{height:1px;background:linear-gradient(90deg,var(--rk-amber),transparent 70%);margin:26px 0 40px}
+
+  h2.sec{font-family:var(--rk-narrow);font-size:22px;letter-spacing:.14em;text-transform:uppercase;margin:56px 0 6px}
+  h2.sec::before{content:"◢ ";color:var(--rk-amber)}
+  .sec-note{color:var(--rk-ink-2);font-size:12.5px;margin-bottom:18px}
+
+  /* ---------- 令牌 ---------- */
+  .tokens{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .tk{background:var(--rk-unit);border:1px solid var(--rk-line-soft);border-radius:6px;padding:12px 14px;font-size:12px}
+  .tk .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:8px;border:1px solid rgba(255,255,255,.12)}
+  .tk code{font-family:var(--rk-mono);color:var(--rk-teal);font-size:11.5px}
+  .tk .nm{color:var(--rk-ink-2);margin-top:4px}
+
+  /* ---------- 效果图外框 ---------- */
+  figure{margin:0 0 12px}
+  .fig-cap{font-family:var(--rk-mono);font-size:11px;color:var(--rk-ink-3);letter-spacing:.2em;margin:0 0 10px;text-transform:uppercase}
+  .fig-cap b{color:var(--rk-amber);font-weight:500}
+  .stage{
+    background:
+      linear-gradient(0deg,rgba(255,255,255,.015) 1px,transparent 1px) 0 0/100% 28px,
+      linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px) 0 0/28px 100%,
+      var(--rk-rail);
+    border:1px solid var(--rk-line);border-radius:14px;padding:26px;
+    display:flex;justify-content:center;overflow:auto;
+  }
+
+  /* ================= 桌面主控制台 960×594 ================= */
+  .win{
+    width:960px;height:594px;flex:none;background:var(--rk-bg);border-radius:10px;overflow:hidden;
+    border:1px solid var(--rk-line);box-shadow:0 24px 80px rgba(0,0,0,.6),0 0 0 1px #000;
+    display:flex;flex-direction:column;position:relative;
+  }
+  /* 标题栏 */
+  .tb{height:60px;flex:none;display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;background:var(--rk-rack);border-bottom:1px solid var(--rk-line)}
+  .tb .logo{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#1f6f63,#0f3d37);display:grid;place-items:center;font-family:var(--rk-mono);font-size:13px;color:var(--rk-teal);border:1px solid #2a4d47}
+  .tb .name{font-size:15px;font-weight:600;letter-spacing:.04em}
+  .tb .ver{font-family:var(--rk-mono);font-size:11px;color:var(--rk-ink-3);border:1px solid var(--rk-line);border-radius:4px;padding:1px 6px;margin-left:2px}
+  .tb .sp{flex:1}
+  .tb-link{font-size:12.5px;color:var(--rk-amber);padding:6px 10px;border-radius:5px;cursor:pointer;letter-spacing:.02em}
+  .tb-link:hover{background:rgba(242,163,60,.1)}
+  .tb-ctl{width:56px;height:60px;display:grid;place-items:center;color:var(--rk-ink-2);cursor:pointer;font-size:14px}
+  .tb-ctl:hover{background:var(--rk-unit-hi);color:var(--rk-ink)}
+  .tb-ctl.close:hover{background:#c93b2c;color:#fff}
+
+  /* 机架主体 */
+  .rack{flex:1;display:grid;grid-template-columns:14px 1fr 14px;min-height:0}
+  .rail{background:var(--rk-rail);border-right:1px solid var(--rk-line-soft);position:relative}
+  .rail:last-child{border-right:none;border-left:1px solid var(--rk-line-soft)}
+  .rail::before{content:"";position:absolute;inset:8px 4px;background:repeating-linear-gradient(180deg,#1e2126 0 6px,transparent 6px 26px);border-radius:3px}
+  .bay{padding:10px;display:flex;flex-direction:column;gap:6px;min-height:0}
+
+  /* 1U 单元 */
+  .u{background:var(--rk-unit);border:1px solid var(--rk-line-soft);border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;position:relative;transition:background .15s}
+  .u:hover{background:var(--rk-unit-hi)}
+  .u3{flex:1.18}.u2{flex:1}
+  .u-top{display:flex;align-items:baseline;gap:10px}
+  .led{width:8px;height:8px;border-radius:50%;background:var(--rk-teal);box-shadow:0 0 6px var(--rk-teal);flex:none;transform:translateY(-1px);animation:led 2.6s ease-in-out infinite}
+  .led.amber{background:var(--rk-amber);box-shadow:0 0 6px var(--rk-amber)}
+  @keyframes led{0%,100%{opacity:1}50%{opacity:.45}}
+  .u-name{font-family:var(--rk-narrow);font-size:16px;font-weight:600;letter-spacing:.1em}
+  .u-tag{font-family:var(--rk-mono);font-size:10px;letter-spacing:.24em;color:var(--rk-ink-3);text-transform:uppercase}
+  .u-state{margin-left:auto;font-family:var(--rk-mono);font-size:10.5px;color:var(--rk-teal);letter-spacing:.14em}
+  .u-state::before{content:"● "}
+  .u-addr{display:flex;align-items:center;gap:8px;margin-top:7px}
+  .u-label{font-family:var(--rk-mono);font-size:10px;color:var(--rk-ink-3);letter-spacing:.18em;width:64px;flex:none}
+  .u-val{font-family:var(--rk-mono);font-size:13.5px;color:var(--rk-ink);letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .u-copy{font-family:var(--rk-mono);font-size:10px;color:var(--rk-amber);border:1px solid rgba(242,163,60,.4);border-radius:4px;padding:1px 8px;cursor:pointer;letter-spacing:.1em;white-space:nowrap;flex:none}
+  .u-copy:hover{background:rgba(242,163,60,.12)}
+  .u-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
+  .btn{font-size:12px;padding:5px 14px;border-radius:5px;border:1px solid var(--rk-line);color:var(--rk-ink-2);background:transparent;cursor:pointer;letter-spacing:.05em}
+  .btn:hover{color:var(--rk-ink);border-color:#3a4048}
+  .btn.solid{background:var(--rk-amber);border-color:var(--rk-amber);color:#1a1206;font-weight:600}
+  .btn.solid:hover{background:#f7b45c}
+  .switch{width:30px;height:16px;border-radius:9px;background:#0f4a40;position:relative;cursor:pointer;flex:none}
+  .switch::after{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--rk-teal)}
+
+  /* 底部三单元 */
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;flex:1;min-height:0}
+  .metric{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+  .metric .big{font-family:var(--rk-narrow);font-size:30px;font-weight:600;letter-spacing:.02em;color:var(--rk-ink);font-variant-numeric:tabular-nums}
+  .metric .unit{font-family:var(--rk-mono);font-size:11px;color:var(--rk-ink-3)}
+  .bar{height:4px;border-radius:2px;background:var(--rk-line-soft);margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:43%;background:linear-gradient(90deg,var(--rk-teal),var(--rk-amber));border-radius:2px}
+  .u-kv{display:flex;justify-content:space-between;font-size:11.5px;color:var(--rk-ink-2);padding:3px 0;border-bottom:1px dashed var(--rk-line-soft)}
+  .u-kv b{font-family:var(--rk-mono);font-weight:500;color:var(--rk-ink);font-variant-numeric:tabular-nums}
+  .qrbox{display:flex;gap:12px;align-items:center;margin-top:6px}
+  .qr{width:84px;height:84px;flex:none;background:#EDEBE3;border-radius:6px;padding:6px;display:grid;grid-template-columns:repeat(21,1fr);gap:0}
+  .qr i{background:transparent}.qr i.on{background:#14161A}
+  .qr-txt{font-size:11.5px;color:var(--rk-ink-2)}
+  .qr-txt .u-val{font-size:12px;color:var(--rk-amber)}
+
+  /* ================= 设置弹窗 ================= */
+  .modal{width:600px;flex:none;background:var(--rk-rack);border:1px solid var(--rk-line);border-radius:10px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+  .m-head{display:flex;align-items:center;padding:13px 18px;border-bottom:1px solid var(--rk-line);font-family:var(--rk-narrow);letter-spacing:.12em;font-size:15px}
+  .m-head .x{margin-left:auto;color:var(--rk-ink-3);cursor:pointer}
+  .m-body{padding:6px 18px 14px}
+  .m-sec{font-family:var(--rk-mono);font-size:10px;letter-spacing:.28em;color:var(--rk-amber);margin:14px 0 8px;text-transform:uppercase}
+  .f-row{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;padding:6px 0}
+  .f-row label{font-size:12.5px;color:var(--rk-ink-2)}
+  .f-in{background:var(--rk-unit);border:1px solid var(--rk-line);border-radius:5px;padding:6px 10px;font-family:var(--rk-mono);font-size:12.5px;color:var(--rk-ink)}
+  .f-in.drop{display:flex;justify-content:space-between;color:var(--rk-ink)}
+  .f-in.drop span{color:var(--rk-ink-3)}
+  .f-check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--rk-ink-2);padding:4px 0}
+  .cb{width:15px;height:15px;border-radius:4px;border:1px solid var(--rk-line);display:grid;place-items:center;font-size:10px;color:#101216}
+  .cb.on{background:var(--rk-teal);border-color:var(--rk-teal)}
+  .m-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--rk-line)}
+
+  /* ================= Web 门户 ================= */
+  .portal{width:960px;flex:none;background:var(--rk-bg);border:1px solid var(--rk-line);border-radius:10px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+  .p-top{height:52px;display:flex;align-items:center;gap:12px;padding:0 18px;background:var(--rk-rack);border-bottom:1px solid var(--rk-line)}
+  .p-tabs{display:flex;gap:2px;margin-left:8px}
+  .p-tab{font-family:var(--rk-mono);font-size:11.5px;letter-spacing:.1em;color:var(--rk-ink-3);padding:6px 14px;border-radius:5px;cursor:pointer}
+  .p-tab.on{color:var(--rk-amber);background:rgba(242,163,60,.09);box-shadow:inset 0 -2px 0 var(--rk-amber)}
+  .p-body{padding:16px 18px}
+  .p-crumb{font-family:var(--rk-mono);font-size:11.5px;color:var(--rk-ink-3);margin-bottom:12px}
+  .p-crumb b{color:var(--rk-teal);font-weight:500}
+  table.files{width:100%;border-collapse:collapse;font-size:12.5px}
+  .files th{font-family:var(--rk-mono);font-size:10px;letter-spacing:.24em;color:var(--rk-ink-3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--rk-line);text-transform:uppercase}
+  .files td{padding:9px 10px;border-bottom:1px solid var(--rk-line-soft);color:var(--rk-ink-2)}
+  .files td.nm{color:var(--rk-ink);font-weight:500}
+  .files td.nm.dir{color:var(--rk-amber)}
+  .files td .mono{font-family:var(--rk-mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .files tr:hover td{background:rgba(255,255,255,.02)}
+  .chip{font-family:var(--rk-mono);font-size:10px;border:1px solid var(--rk-line);border-radius:4px;padding:1px 7px;color:var(--rk-ink-3)}
+
+  /* ================= 手机 ================= */
+  .phone{width:320px;flex:none;background:var(--rk-bg);border:1px solid var(--rk-line);border-radius:18px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+  .ph-top{padding:12px 14px;background:var(--rk-rack);border-bottom:1px solid var(--rk-line);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .ph-list{padding:10px;display:flex;flex-direction:column;gap:8px}
+  .ph-card{background:var(--rk-unit);border:1px solid var(--rk-line-soft);border-radius:8px;padding:10px 12px}
+  .ph-card .nm{font-size:13px;color:var(--rk-ink);font-weight:500}
+  .ph-card .nm.dir{color:var(--rk-amber)}
+  .ph-card .meta{font-family:var(--rk-mono);font-size:10.5px;color:var(--rk-ink-3);margin-top:3px;font-variant-numeric:tabular-nums}
+
+  @media (max-width:1060px){ .win,.portal{transform:scale(.72);transform-origin:top center;margin-bottom:-160px} }
+  @media (max-width:760px){ .win,.portal{transform:scale(.46);margin-bottom:-320px} .doc-title{font-size:38px} }
+  @media (prefers-reduced-motion:reduce){ .led{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="doc-kicker">FERRY · UI REDESIGN · v2</div>
+  <h1 class="doc-title">RACK <em>OPS</em> 机架运维台</h1>
+  <p class="doc-sub">把「飞递」看作一台塞进机柜的 <b>1U 文件服务器</b>：炭黑面板、琥珀信号灯、等宽数字、两侧导轨与丝印编号。
+  三条协议（HTTP / WebDAV / SMB）就是设备正面的三组端口——<b>亮着磷青 LED，地址即端口丝印</b>。
+  与上一版「邮驿档案」的浅色纸面完全相反：这是一次面向「工具感、运行感」的重设计。</p>
+  <div class="doc-rule"></div>
+
+  <h2 class="sec">设计令牌 TOKENS</h2>
+  <p class="sec-note">全部可映射为现有 styles.css 的 CSS 变量与 Semi 主题变量，不新增任何依赖。</p>
+  <div class="tokens">
+    <div class="tk"><span class="sw" style="background:#101216"></span><code>--rk-bg #101216</code><div class="nm">机柜底（窗口底色）</div></div>
+    <div class="tk"><span class="sw" style="background:#16181D"></span><code>--rk-rack #16181D</code><div class="nm">机架面板（标题栏/页头）</div></div>
+    <div class="tk"><span class="sw" style="background:#1B1E24"></span><code>--rk-unit #1B1E24</code><div class="nm">1U 单元（卡片）</div></div>
+    <div class="tk"><span class="sw" style="background:#2A2F38"></span><code>--rk-line #2A2F38</code><div class="nm">分割/描边</div></div>
+    <div class="tk"><span class="sw" style="background:#E8E6DF"></span><code>--rk-ink #E8E6DF</code><div class="nm">主文字（暖白）</div></div>
+    <div class="tk"><span class="sw" style="background:#F2A33C"></span><code>--rk-amber #F2A33C</code><div class="nm">琥珀：强调/链接/主按钮</div></div>
+    <div class="tk"><span class="sw" style="background:#38D2B4"></span><code>--rk-teal #38D2B4</code><div class="nm">磷青：运行中/成功</div></div>
+    <div class="tk"><span class="sw" style="background:#E1553F"></span><code>--rk-red #E1553F</code><div class="nm">告警/关闭 hover</div></div>
+    <div class="tk"><code>Cascadia Mono / Sarasa Mono SC</code><div class="nm">等宽：地址、数字、丝印</div></div>
+    <div class="tk"><code>Bahnschrift / DIN 窄体栈</code><div class="nm">标题/大数字（设备铭牌感）</div></div>
+    <div class="tk"><code>4 · 6 · 10 · 14</code><div class="nm">间距档（沿用紧凑档）</div></div>
+    <div class="tk"><code>led 2.6s 呼吸</code><div class="nm">唯一动效，prefers-reduced-motion 关闭</div></div>
+  </div>
+
+  <h2 class="sec">效果图</h2>
+
+  <p class="fig-cap"><b>FIG A</b> · 桌面主控制台 · 960×594（与实际窗口同尺寸）</p>
+  <div class="stage">
+    <div class="win">
+      <div class="tb">
+        <div class="logo">⌁</div>
+        <span class="name">飞递局域网文件服务</span>
+        <span class="ver">v0.2.3</span>
+        <span class="sp"></span>
+        <span class="tb-link">打开网页</span><span class="tb-link">服务设置</span>
+        <span class="tb-ctl">–</span><span class="tb-ctl">▢</span><span class="tb-ctl close">×</span>
+      </div>
+      <div class="rack">
+        <div class="rail"></div>
+        <div class="bay">
+          <div class="row3">
+            <div class="u u3">
+              <div class="u-top"><span class="led"></span><span class="u-name">网页投递</span><span class="u-tag">HTTP · BROWSER</span><span class="u-state">RUNNING</span></div>
+              <div class="u-addr"><span class="u-label">本机地址</span><span class="u-val">http://127.0.0.1:8109</span><span class="u-copy">复制</span></div>
+              <div class="u-addr"><span class="u-label">局域网</span><span class="u-val">http://192.168.1.4:8109</span><span class="u-copy">复制</span></div>
+              <div class="u-foot"><button class="btn">停止服务</button><button class="btn">重启</button></div>
+            </div>
+            <div class="u u3">
+              <div class="u-top"><span class="led"></span><span class="u-name">WebDAV 挂载</span><span class="u-tag">DAV · MOUNT</span><span class="u-state">MOUNTED</span></div>
+              <div class="u-addr"><span class="u-label">服务地址</span><span class="u-val">http://192.168.1.4:8109/dav</span><span class="u-copy">复制</span></div>
+              <div class="u-addr"><span class="u-label">挂载路径</span><span class="u-val">/dav</span></div>
+              <div class="u-foot"><span class="switch"></span><button class="btn">复制挂载地址</button></div>
+            </div>
+            <div class="u u3">
+              <div class="u-top"><span class="led amber"></span><span class="u-name">网络共享</span><span class="u-tag">SMB · GUEST</span><span class="u-state" style="color:var(--rk-amber)">SHARED</span></div>
+              <div class="u-addr"><span class="u-label">共享地址</span><span class="u-val">\\192.168.1.4\Ferry</span><span class="u-copy">复制</span></div>
+              <div class="u-addr"><span class="u-label">端口·共享名</span><span class="u-val">445 · Ferry</span></div>
+              <div class="u-foot"><button class="btn">停止共享</button><button class="btn solid">打开共享</button></div>
+            </div>
+          </div>
+          <div class="row3">
+            <div class="u u2">
+              <div class="u-top"><span class="u-name" style="font-size:13px">存储台账</span><span class="u-tag">VOLUME D:</span></div>
+              <div class="metric"><span class="big">48.8</span><span class="unit">MB 已用 · 剩余 60.5 GB</span></div>
+              <div class="bar"><i></i></div>
+              <div class="u-foot"><button class="btn">打开存储目录</button></div>
+            </div>
+            <div class="u u2">
+              <div class="u-top"><span class="u-name" style="font-size:13px">取件码</span><span class="u-tag">SCAN TO FETCH</span></div>
+              <div class="qrbox">
+                <div class="qr" id="qr"></div>
+                <div class="qr-txt">扫码取件<br><span class="u-val">http://192.168.1.4:8109</span><br>同一 Wi-Fi，直达网页</div>
+              </div>
+            </div>
+            <div class="u u2">
+              <div class="u-top"><span class="u-name" style="font-size:13px">投递规则</span><span class="u-tag">POLICY</span></div>
+              <div style="margin-top:4px">
+                <div class="u-kv">匿名上传 <b>允许</b></div>
+                <div class="u-kv">匿名限流 <b>60/min</b></div>
+                <div class="u-kv">回收站 <b>30 天</b></div>
+                <div class="u-kv">单文件 <b>4096 MB</b></div>
+                <div class="u-kv">空间配额 <b>不限</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rail"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="fig-cap" style="margin-top:34px"><b>FIG B</b> · 服务设置 · 分组与「管理网卡」</p>
+  <div class="stage">
+    <div class="modal">
+      <div class="m-head">服务设置 <span class="x">×</span></div>
+      <div class="m-body">
+        <div class="m-sec">◈ 网络</div>
+        <div class="f-row"><label>HTTP 端口</label><div class="f-in">8109</div></div>
+        <div class="f-row"><label>管理网卡</label><div class="f-in drop">以太网 · 192.168.1.4 <span>▾</span></div></div>
+        <div class="m-sec">◈ 共享</div>
+        <div class="f-row"><label>存储目录</label><div class="f-in">D:\Downloads\共享</div></div>
+        <div class="f-row"><label>共享名</label><div class="f-in">Ferry</div></div>
+        <div class="f-check"><span class="cb on">✓</span>允许匿名上传</div>
+        <div class="f-check"><span class="cb on">✓</span>启用 WebDAV 挂载</div>
+        <div class="m-sec">◈ 限额</div>
+        <div class="f-row"><label>匿名限流</label><div class="f-in">60 次/分钟</div></div>
+        <div class="f-row"><label>回收站保留</label><div class="f-in">30 天</div></div>
+        <div class="f-row"><label>单文件上限</label><div class="f-in">4096 MB</div></div>
+      </div>
+      <div class="m-foot"><button class="btn">取消</button><button class="btn solid">保存并应用</button></div>
+    </div>
+  </div>
+
+  <p class="fig-cap" style="margin-top:34px"><b>FIG C</b> · Web 门户 · 文件页</p>
+  <div class="stage">
+    <div class="portal">
+      <div class="p-top">
+        <div class="logo" style="width:26px;height:26px;font-size:11px">⌁</div>
+        <b style="font-size:13.5px">飞递</b>
+        <div class="p-tabs"><span class="p-tab on">文件</span><span class="p-tab">上传</span><span class="p-tab">回收站</span><span class="p-tab">日志</span></div>
+        <span class="sp" style="flex:1"></span><span class="chip">访客 · 192.168.1.9</span>
+      </div>
+      <div class="p-body">
+        <div class="p-crumb">位置 <b>/共享/项目/设计稿</b> · 23 项</div>
+        <table class="files">
+          <tr><th>名称</th><th style="width:120px">大小</th><th style="width:170px">修改时间</th></tr>
+          <tr><td class="nm dir">▸ 参考资料</td><td><span class="mono">—</span></td><td><span class="mono">11-11 09:12</span></td></tr>
+          <tr><td class="nm dir">▸ 输出-pdf</td><td><span class="mono">—</span></td><td><span class="mono">11-10 18:40</span></td></tr>
+          <tr><td class="nm">首页-v3.fig</td><td><span class="mono">12.4 MB</span></td><td><span class="mono">11-11 10:02</span></td></tr>
+          <tr><td class="nm">品牌手册.pdf</td><td><span class="mono">3.8 MB</span></td><td><span class="mono">11-10 17:25</span></td></tr>
+          <tr><td class="nm">报价单-final.xlsx</td><td><span class="mono">88 KB</span></td><td><span class="mono">11-09 15:47</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <p class="fig-cap" style="margin-top:34px"><b>FIG D</b> · 手机门户 · 320px 卡片列表</p>
+  <div class="stage">
+    <div class="phone">
+      <div class="ph-top"><span class="led"></span>飞递 · 文件<span style="margin-left:auto" class="chip">访客</span></div>
+      <div class="ph-list">
+        <div class="ph-card"><div class="nm dir">▸ 参考资料</div><div class="meta">文件夹 · 11-11 09:12</div></div>
+        <div class="ph-card"><div class="nm dir">▸ 输出-pdf</div><div class="meta">文件夹 · 11-10 18:40</div></div>
+        <div class="ph-card"><div class="nm">首页-v3.fig</div><div class="meta">12.4 MB · 11-11 10:02</div></div>
+        <div class="ph-card"><div class="nm">品牌手册.pdf</div><div class="meta">3.8 MB · 11-10 17:25</div></div>
+        <div class="ph-card"><div class="nm">报价单-final.xlsx</div><div class="meta">88 KB · 11-09 15:47</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">落地映射</h2>
+  <p class="sec-note">结构沿用现有代码，只换「皮肤」：DesktopConsole.tsx 类名不变，styles.css 令牌整体替换；Semi 主题变量 --semi-color-primary → 琥珀、--semi-color-success → 磷青。两侧导轨为纯 CSS 装饰层。工作量集中在 styles.css 一个文件。</p>
+
+</div>
+<script>
+// 21×21 示意二维码（确定性伪随机）
+(function(){
+  var q=document.getElementById('qr');if(!q)return;var s=8109;
+  function rnd(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}
+  for(var y=0;y<21;y++)for(var x=0;x<21;x++){
+    var i=document.createElement('i');
+    var eye=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);
+    if(eye){var lx=x<7?x:(x>13?x-14:x),ly=y<7?y:y-14;i.className=(lx===0||lx===6||ly===0||ly===6||(lx>1&&lx<5&&ly>1&&ly<5))?'on':''}
+    else if(rnd()<0.45)i.className='on';
+    q.appendChild(i);
+  }
+})();
+</script>
+</body>
+</html>
