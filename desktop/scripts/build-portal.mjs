@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const buildDir = join(root, '.portal-build')
-const assetsDir = join(root, 'ferry-server', 'assets')
+const assetsDir = join(root, 'lumin-server', 'assets')
 
 function walk(dir) {
   const result = []
@@ -53,7 +53,7 @@ writeFileSync(join(assetsDir, 'app.js'), readFileSync(jsFiles[0]))
 writeFileSync(join(assetsDir, 'app.css'), readFileSync(cssFiles[0]))
 
 console.log(
-  `[portal] 已写入 ferry-server/assets: index.html (${html.length} B), ` +
+  `[portal] 已写入 lumin-server/assets: index.html (${html.length} B), ` +
     `app.js (${statSync(jsFiles[0]).size} B), app.css (${statSync(cssFiles[0]).size} B)`
 )
 console.log('[portal] Rust 端 include_str! 无需改动，重新 cargo build 即可生效。')

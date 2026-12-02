@@ -4,7 +4,7 @@ desktop/dist/
 desktop/.portal-build/
 desktop/node_modules/
 desktop/src-tauri/target/
-desktop/ferry-server/target/
+desktop/lumin-server/target/
 
 # IDE
 .vs/
@@ -22,3 +22,8 @@ Thumbs.db
 # 截图与分享临时目录
 .screenshots/
 .trae-html-share-packages/
+
+# 浏览器自动化调试脚本与工具临时目录
+ego/
+desktop/ego/
+.dsh-vision-router/

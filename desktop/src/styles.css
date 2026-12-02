@@ -3,6 +3,7 @@
 :root {
   font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Microsoft YaHei', 'Microsoft YaHei UI', sans-serif;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -19,6 +20,7 @@ body,
 }
 
 body {
+  line-height: 1.6;
   background: var(--semi-color-bg-0);
   color: var(--semi-color-text-0);
 }
@@ -63,17 +65,38 @@ body {
   height: 100%;
   width: 46px;
   border-radius: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: var(--semi-color-text-1);
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.window-actions .semi-button:hover {
-  background-color: var(--semi-color-fill-0);
+/* 标题栏窗口按钮彻底透明：清除白底方块、分隔线与伪元素。
+   优先级需压过 .desktop .semi-button-borderless 的白底+灰边框规则（对比度修复时加）。 */
+.desktop .window-actions .semi-button.window-action,
+.desktop .window-actions .semi-button.window-action::before,
+.desktop .window-actions .semi-button.window-action::after {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-right: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.desktop .window-actions .semi-button.window-action::before,
+.desktop .window-actions .semi-button.window-action::after {
+  display: none !important;
+  content: none !important;
 }
 
-.window-actions .window-action-close:hover {
-  background-color: #e81123;
-  color: #fff;
+.desktop .window-actions .semi-button.window-action:hover {
+  background-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+.desktop .window-actions .semi-button.window-action-close:hover {
+  background-color: rgba(232, 17, 35, 0.12) !important;
+  color: #e81123;
 }
 
 .brand-logo {
@@ -318,6 +341,16 @@ body {
   background: var(--semi-color-bg-1);
 }
 
+/* 页头与 .portal-inner 共用同一条对齐轴 */
+.portal-header-inner {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .portal-brand {
   display: flex;
   align-items: center;
@@ -329,6 +362,7 @@ body {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+  line-height: 1.35;
   white-space: nowrap;
 }
 
@@ -415,6 +449,95 @@ body {
   background: var(--semi-color-bg-1);
   font-size: 12px;
   color: var(--semi-color-text-2);
+}
+
+/* P2-1 状态栏层级：标签弱化、数值加重、容量项左边框分组 */
+.portal-status-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+  color: var(--lumin-ink-muted);
+}
+
+.portal-status-item strong {
+  font-weight: 600;
+  color: var(--lumin-ink);
+}
+
+.portal-status-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--lumin-ink-soft);
+}
+
+.portal-status-capacity {
+  gap: 10px;
+  margin-left: auto;
+  padding-left: 16px;
+  border-left: 1px solid var(--lumin-line);
+}
+
+@media (max-width: 720px) {
+  .portal-status-capacity {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+    width: 100%;
+  }
+}
+
+/* P2-4 加载骨架态：沿用 Lumin surface-soft 令牌 */
+.list-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  align-items: center;
+  gap: 16px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--lumin-line-soft, var(--lumin-line));
+}
+
+.skeleton-block {
+  height: 12px;
+  border-radius: var(--lumin-radius-sm);
+  background: var(--lumin-surface-soft);
+  animation: lumin-skeleton-pulse 1.4s var(--lumin-ease-out) infinite;
+}
+
+.skeleton-secondary,
+.skeleton-tertiary {
+  opacity: 0.7;
+}
+
+.skeleton-tertiary {
+  max-width: 60%;
+}
+
+.list-skeleton-mobile .skeleton-row {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--lumin-line);
+  border-radius: var(--lumin-radius-md);
+  min-height: auto;
+}
+
+@keyframes lumin-skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block { animation: none; }
 }
 
 .selection-bar {
@@ -521,7 +644,7 @@ body {
   place-items: center;
   font-size: 11px;
   font-weight: 600;
-  color: var(--semi-color-primary);
+  color: var(--ls-sky-deep);
   background: var(--semi-color-primary-light-default);
 }
 
@@ -548,57 +671,58 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   纸张质感主题：统一网格 / 低饱和配色 / 细微纹理 / 柔和阴影
+   天空蓝白科技主题：统一网格 / 低饱和配色 / 纯色扁平 / 柔和阴影
    --------------------------------------------------------------------------- */
 
-/* 设计令牌：温暖米白纸面、深灰墨色文字、柔和绿点缀 */
+/* 设计令牌：Sky Blue / Tech 天空蓝白科技风（单一配色）
+   纯白背景 · 浅蓝卡片 · 天蓝交互/图标 · 暖橙点缀 · 深蓝灰正文 */
 body,
 body[theme-mode='light'] {
-  --paper-bg: #f4efe5;
-  --paper-surface: #fbf8f1;
-  --paper-ink: #3c3a34;
-  --paper-ink-soft: #6e6a60;
-  --paper-line: #e4ddcf;
-  --paper-green: #6f8a68;
-  --paper-green-hover: #64805e;
-  --paper-green-active: #597353;
-  --paper-green-soft: #e6ede2;
-  --paper-green-soft-hover: #dce7d8;
-  --paper-green-soft-active: #d1e0ca;
-  --name-folder: #2f7a4b;
-  --name-folder-soft: #e2efe3;
-  --paper-link: #55744f;
-  --paper-default: #efe8da;
-  --paper-default-hover: #e7dfcf;
-  --paper-default-active: #ded5c2;
-  --paper-secondary: #6d7b66;
-  --paper-secondary-soft: #edf1e9;
-  --paper-shadow: 0 18px 48px rgba(86, 76, 58, 0.08), 0 2px 6px rgba(86, 76, 58, 0.05);
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.04'/%3E%3C/svg%3E");
+  --paper-bg: #f5f7fa;
+  --paper-surface: #ffffff;
+  --paper-ink: #2c3e50;
+  --paper-ink-soft: #5c6b7a;
+  --paper-line: #d5dce8;
+  --paper-green: #007bff;
+  --paper-green-hover: #0069d9;
+  --paper-green-active: #0056b3;
+  --paper-green-soft: #cfe2ff;
+  --paper-green-soft-hover: #bcd7f5;
+  --paper-green-soft-active: #a9cbea;
+  --name-folder: #0056b3;
+  --name-folder-soft: #e4e9f2;
+  --paper-link: #0056b3;
+  --paper-default: #f7f9fc;
+  --paper-default-hover: #eef2f7;
+  --paper-default-active: #dce5f2;
+  --paper-secondary: #5c6b7a;
+  --paper-secondary-soft: #e4e9f2;
+  --paper-shadow: 0 1px 2px rgba(44, 62, 80, 0.07);
+  --paper-grain: none;
 }
 
 body[theme-mode='dark'] {
-  --paper-bg: #232420;
-  --paper-surface: #2a2b26;
-  --paper-ink: #e9e5da;
-  --paper-ink-soft: #a6a296;
-  --paper-line: #3a3b34;
-  --paper-green: #7d9a76;
-  --paper-green-hover: #8aa683;
-  --paper-green-active: #97b190;
-  --paper-green-soft: rgba(125, 154, 118, 0.2);
-  --paper-green-soft-hover: rgba(125, 154, 118, 0.26);
-  --paper-green-soft-active: rgba(125, 154, 118, 0.32);
-  --name-folder: #8fd6a6;
-  --name-folder-soft: rgba(125, 154, 118, 0.22);
-  --paper-link: #9cbc94;
-  --paper-default: #34352f;
-  --paper-default-hover: #3c3d36;
-  --paper-default-active: #44453d;
-  --paper-secondary: #a3b09b;
-  --paper-secondary-soft: rgba(163, 176, 155, 0.18);
-  --paper-shadow: 0 18px 48px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.22);
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.035'/%3E%3C/svg%3E");
+  --paper-bg: #f5f7fa;
+  --paper-surface: #ffffff;
+  --paper-ink: #2c3e50;
+  --paper-ink-soft: #5c6b7a;
+  --paper-line: #d5dce8;
+  --paper-green: #007bff;
+  --paper-green-hover: #0069d9;
+  --paper-green-active: #0056b3;
+  --paper-green-soft: #cfe2ff;
+  --paper-green-soft-hover: #bcd7f5;
+  --paper-green-soft-active: #a9cbea;
+  --name-folder: #0056b3;
+  --name-folder-soft: #e4e9f2;
+  --paper-link: #0056b3;
+  --paper-default: #f7f9fc;
+  --paper-default-hover: #eef2f7;
+  --paper-default-active: #dce5f2;
+  --paper-secondary: #5c6b7a;
+  --paper-secondary-soft: #e4e9f2;
+  --paper-shadow: 0 1px 2px rgba(44, 62, 80, 0.07);
+  --paper-grain: none;
 }
 
 /* 把同一套纸面色同步给 Semi Design，组件与自绘区域不再出现冷灰与亮蓝 */
@@ -638,23 +762,21 @@ body[theme-mode='dark'] {
   --semi-color-success-hover: var(--paper-green-hover);
   --semi-color-success-active: var(--paper-green-active);
   --semi-color-success-light-default: var(--paper-green-soft);
-  --semi-color-fill-0: rgba(96, 88, 72, 0.04);
-  --semi-color-fill-1: rgba(96, 88, 72, 0.07);
-  --semi-color-fill-2: rgba(96, 88, 72, 0.1);
+  --semi-color-fill-0: rgba(44, 62, 80, 0.05);
+  --semi-color-fill-1: rgba(44, 62, 80, 0.08);
+  --semi-color-fill-2: rgba(44, 62, 80, 0.12);
   --semi-shadow-elevated: var(--paper-shadow);
   --semi-border-radius-small: 6px;
-  --semi-border-radius-medium: 10px;
-  --semi-border-radius-large: 14px;
+  --semi-border-radius-medium: 8px;
+  --semi-border-radius-large: 12px;
 }
 
-/* 纸张底色与极轻颗粒纹理（不影响文字对比度） */
+/* 扁平纯色基底：纯白铺底，不叠加任何纹理与光斑 */
 body,
 .desktop,
 .portal {
   background-color: var(--paper-bg);
-  background-image: var(--paper-grain);
-  background-repeat: repeat;
-  background-size: 160px 160px;
+  background-image: none;
 }
 
 /* 统一 6 列网格：上排三卡各占 2 列，下排同样 2+2+2，左右对齐线完全一致 */
@@ -710,11 +832,11 @@ body,
   padding: 10px 14px;
 }
 
-/* 卡片：纸面 + 暖色细边 + 大范围低透明度阴影 */
+/* 卡片：纯白卡面 + 冷灰细边 + 极轻阴影 */
 .semi-card {
   background-color: var(--paper-surface);
   border: 1px solid var(--paper-line);
-  border-radius: 10px;
+  border-radius: 6px;
   box-shadow: var(--paper-shadow);
 }
 
@@ -755,70 +877,70 @@ body,
 
 .qr-box img {
   border-color: var(--paper-line);
-  border-radius: 10px;
-  box-shadow: 0 10px 24px rgba(86, 76, 58, 0.08);
+  border-radius: 6px;
+  box-shadow: none;
 }
 
-/* 标签统一为低饱和色，仅保留必要的语义区分 */
+/* 标签统一为冷灰 / 标准蓝 / 薄荷青系，珊瑚红仅用于警示语义 */
 body .semi-tag-blue-light {
-  background-color: rgba(111, 138, 104, 0.12);
-  color: #566b50;
+  background-color: rgba(0, 123, 255, 0.12);
+  color: #0056b3;
 }
 
 body .semi-tag-cyan-light {
-  background-color: rgba(107, 133, 128, 0.14);
-  color: #4f655f;
+  background-color: rgba(0, 201, 167, 0.15);
+  color: #007763;
 }
 
 body .semi-tag-violet-light {
-  background-color: rgba(146, 132, 112, 0.14);
-  color: #6a5e4d;
+  background-color: rgba(228, 233, 242, 0.6);
+  color: #2c3e50;
 }
 
 body .semi-tag-green-light {
-  background-color: rgba(111, 138, 104, 0.16);
-  color: #4f6b49;
+  background-color: rgba(0, 201, 167, 0.18);
+  color: #007763;
 }
 
 body .semi-tag-grey-light {
-  background-color: rgba(120, 113, 100, 0.1);
-  color: #6b665c;
+  background-color: rgba(44, 62, 80, 0.08);
+  color: #4a5866;
 }
 
 body .semi-tag-red-light {
-  background-color: rgba(170, 110, 96, 0.14);
-  color: #85574b;
+  background-color: rgba(255, 107, 107, 0.15);
+  color: #b02a2a;
 }
 
 body[theme-mode='dark'] .semi-tag-blue-light,
 body[theme-mode='dark'] .semi-tag-green-light {
-  background-color: rgba(125, 154, 118, 0.2);
-  color: #b9d0b1;
+  background-color: rgba(0, 123, 255, 0.14);
+  color: #0056b3;
 }
 
 body[theme-mode='dark'] .semi-tag-cyan-light {
-  background-color: rgba(120, 148, 142, 0.2);
-  color: #b3ccc5;
+  background-color: rgba(0, 201, 167, 0.18);
+  color: #007763;
 }
 
 body[theme-mode='dark'] .semi-tag-violet-light {
-  background-color: rgba(158, 144, 122, 0.2);
-  color: #d3c4ae;
+  background-color: rgba(228, 233, 242, 0.7);
+  color: #2c3e50;
 }
 
 body[theme-mode='dark'] .semi-tag-grey-light {
-  background-color: rgba(140, 134, 120, 0.16);
-  color: #c2bcae;
+  background-color: rgba(44, 62, 80, 0.1);
+  color: #4a5866;
 }
 
 body[theme-mode='dark'] .semi-tag-red-light {
-  background-color: rgba(178, 118, 102, 0.2);
-  color: #dfb2a6;
+  background-color: rgba(255, 107, 107, 0.18);
+  color: #b02a2a;
 }
 
 body[theme-mode='dark'] .qr-box img {
   border-color: var(--paper-line);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: none;
 }
 
 @media (max-width: 900px) {
@@ -839,9 +961,12 @@ body[theme-mode='dark'] .qr-box img {
   .portal-header {
     height: auto;
     min-height: 52px;
+    padding: 8px 12px;
+  }
+
+  .portal-header-inner {
     flex-wrap: wrap;
     gap: 8px;
-    padding: 8px 12px;
   }
 
   .portal-brand {
@@ -871,13 +996,22 @@ body[theme-mode='dark'] .qr-box img {
     margin-left: 0;
   }
 
-  .portal-theme,
   .portal-login {
     order: 2;
   }
 
   .portal-body {
     padding: 12px 12px 20px;
+  }
+
+  /* 移动端触摸目标至少 32px（桌面保持 24px） */
+  .portal-nav .semi-button,
+  .portal-toolbar .semi-button,
+  .mobile-item-actions .semi-button,
+  .selection-bar .semi-button,
+  .portal-header .portal-login {
+    min-height: 32px;
+    padding: 0 12px;
   }
 
   .portal-toolbar {
@@ -914,14 +1048,28 @@ body[theme-mode='dark'] .qr-box img {
     gap: 8px;
   }
 
+  /* P2-3 移动端卡片：统一 lumin 令牌 + hover/选中态 */
   .mobile-item {
     display: flex;
     align-items: flex-start;
     gap: 10px;
     padding: 10px 12px;
-    border: 1px solid var(--paper-line);
-    border-radius: 10px;
-    background: var(--paper-surface);
+    border: 1px solid var(--lumin-line);
+    border-radius: var(--lumin-radius-md);
+    background: var(--lumin-surface);
+    box-shadow: var(--lumin-shadow-sm);
+    transition: border-color var(--lumin-t-fast) var(--lumin-ease-out),
+      box-shadow var(--lumin-t-fast) var(--lumin-ease-out);
+  }
+
+  .mobile-item:hover {
+    border-color: var(--lumin-primary);
+    box-shadow: var(--lumin-shadow-md);
+  }
+
+  .mobile-item.is-selected {
+    border-color: var(--lumin-primary);
+    background: var(--lumin-primary-soft);
   }
 
   .mobile-item-main {
@@ -957,7 +1105,7 @@ body[theme-mode='dark'] .qr-box img {
   .mobile-item-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
+    gap: 6px;
     margin-top: 4px;
   }
 
@@ -972,19 +1120,19 @@ body[theme-mode='dark'] .qr-box img {
   }
 }
 
-/* ===== 邮驿档案 P0：主控制台结构（报头 / 协议卡 / 台账 / 取件码 / 规则） ===== */
+/* ===== 主控制台结构（报头 / 协议卡 / 台账 / 取件码 / 规则） ===== */
 body[theme-mode="light"] {
-  --paper-stamp: #b23a2b;
-  --paper-moss-soft: rgba(47, 93, 71, 0.12);
-  --paper-warn-soft: rgba(178, 58, 43, 0.1);
+  --paper-stamp: #c0392b;
+  --paper-moss-soft: rgba(0, 201, 167, 0.14);
+  --paper-warn-soft: rgba(255, 107, 107, 0.16);
   --font-display: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
   --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
 }
 
 body[theme-mode="dark"] {
-  --paper-stamp: #d4695b;
-  --paper-moss-soft: rgba(126, 184, 158, 0.18);
-  --paper-warn-soft: rgba(212, 105, 91, 0.16);
+  --paper-stamp: #c0392b;
+  --paper-moss-soft: rgba(0, 201, 167, 0.14);
+  --paper-warn-soft: rgba(255, 107, 107, 0.16);
   --font-display: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
   --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
 }
@@ -1035,13 +1183,13 @@ body[theme-mode="dark"] {
   height: 8px;
   border-radius: 50%;
   background: var(--semi-color-fill-2);
-  box-shadow: 0 0 0 3px var(--semi-color-fill-0);
+  box-shadow: 0 0 0 2px var(--semi-color-fill-1);
   flex: none;
 }
 
 .m-dot.on {
   background: var(--paper-green);
-  box-shadow: 0 0 0 3px var(--paper-moss-soft);
+  box-shadow: 0 0 0 2px var(--ls-sky);
 }
 
 .masthead-actions {
@@ -1055,7 +1203,7 @@ body[theme-mode="dark"] {
 .panel-m {
   background: var(--paper-surface);
   border: 1px solid var(--paper-line);
-  border-radius: 10px;
+  border-radius: 6px;
   box-shadow: var(--paper-shadow);
   padding: 12px 14px;
   display: flex;
@@ -1084,7 +1232,7 @@ body[theme-mode="dark"] {
 .proto-name {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  justify-content: center;
   min-width: 0;
 }
 
@@ -1093,15 +1241,6 @@ body[theme-mode="dark"] {
   font-size: 15px;
   line-height: 1.25;
   font-weight: 700;
-  white-space: nowrap;
-}
-
-.proto-name small {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  color: var(--semi-color-text-2);
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -1114,14 +1253,14 @@ body[theme-mode="dark"] {
   letter-spacing: 0.04em;
   padding: 3px 8px;
   border-radius: 999px;
-  color: var(--semi-color-text-2);
+  color: var(--paper-ink);
   background: var(--semi-color-fill-0);
   flex: none;
   white-space: nowrap;
 }
 
 .pill.on {
-  color: var(--paper-green);
+  color: #0056b3;
   background: var(--paper-moss-soft);
 }
 
@@ -1184,10 +1323,10 @@ body[theme-mode="dark"] {
   border-top: 1px solid var(--paper-line);
 }
 
-/* 面板眉标 */
+/* 面板眉标：仅保留中文标题，前置主色短划作为视觉锚点 */
 .panel-eyebrow {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 10px;
@@ -1196,6 +1335,22 @@ body[theme-mode="dark"] {
   text-transform: uppercase;
   border-bottom: 1px solid var(--paper-line);
   padding-bottom: 8px;
+}
+
+.panel-eyebrow > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-eyebrow > span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background-color: var(--semi-color-primary);
+  transform: translateY(1px);
 }
 
 /* 存储台账 */
@@ -1227,7 +1382,36 @@ body[theme-mode="dark"] {
 .ledger-bar i {
   display: block;
   height: 100%;
-  background: var(--paper-green);
+  background: linear-gradient(90deg, #ff6b6b 0%, #ffa94d 18%, #ffd43b 36%, #51cf66 54%, #22b8cf 72%, #9775fa 100%);
+}
+
+.ledger-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  margin-top: 12px;
+}
+
+.ledger-metrics > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ledger-metrics span {
+  font-size: 11.5px;
+  color: var(--semi-color-text-2);
+  white-space: nowrap;
+}
+
+.ledger-metrics b {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--semi-color-text-0);
+  white-space: nowrap;
 }
 
 .ledger-line {
@@ -1326,12 +1510,6 @@ body[theme-mode="dark"] {
 
 .rule-line .rl-v { font-weight: 600; }
 
-.panel-hint {
-  margin: auto 0 0;
-  font-size: 11px;
-  color: var(--semi-color-text-2);
-}
-
 /* 新面板沿用 6 列网格：上排三卡与下排三卡均各占 2 列 */
 .card-grid > .proto,
 .card-grid-bottom > .panel-m {
@@ -1356,13 +1534,6 @@ body[theme-mode="dark"] {
   font-size: 15px;
 }
 
-.proto-name small {
-  font-family: inherit;
-  font-size: 11px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .proto-badge {
   font-family: inherit;
   font-size: 11px;
@@ -1377,9 +1548,9 @@ body[theme-mode="dark"] {
 
 .panel-eyebrow {
   font-family: inherit;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0;
+  font-weight: 700;
   color: var(--semi-color-text-1);
 }
 
@@ -1467,3 +1638,1061 @@ body[theme-mode="dark"] {
   color: var(--semi-color-text-2);
   letter-spacing: 0.02em;
 }
+
+/* ===========================================================================
+   Minimal Cool Gray · 极简冷灰（工具 / 开发者向）
+   冷白背景 + 浅灰分区 + 标准蓝交互 + 薄荷青点缀 + 珊瑚红警示，圆角 6px，纯色无渐变
+   =========================================================================== */
+
+/* 设计令牌 */
+body,
+body[theme-mode='light'] {
+  --ls-surface: #e4e9f2;
+  --ls-surface-deep: #cdd7e6;
+  --ls-sky: #007bff;
+  --ls-sky-deep: #0056b3;
+  --ls-white: #ffffff;
+  --ls-ink: #2c3e50;
+  --ls-accent: #00c9a7;
+  --ls-danger: #ff6b6b;
+  --glass-face: #ffffff;
+  --glass-face-strong: #e4e9f2;
+  --glass-edge: #d5dce8;
+  --glass-edge-soft: #e4e9f2;
+  --glass-blur: none;
+  --glass-shadow: 0 1px 2px rgba(44, 62, 80, 0.07);
+  --glass-shadow-sm: 0 1px 2px rgba(44, 62, 80, 0.07);
+  --glass-radius: 6px;
+  --glass-sheen: none;
+  --glass-blob: none;
+  --side-indicator-tint: #ffffff;
+}
+
+body[theme-mode='dark'] {
+  --ls-surface: #e4e9f2;
+  --ls-surface-deep: #cdd7e6;
+  --ls-sky: #007bff;
+  --ls-sky-deep: #0056b3;
+  --ls-white: #ffffff;
+  --ls-ink: #2c3e50;
+  --ls-accent: #00c9a7;
+  --ls-danger: #ff6b6b;
+  --glass-face: #ffffff;
+  --glass-face-strong: #e4e9f2;
+  --glass-edge: #d5dce8;
+  --glass-edge-soft: #e4e9f2;
+  --glass-blur: none;
+  --glass-shadow: 0 1px 2px rgba(44, 62, 80, 0.07);
+  --glass-shadow-sm: 0 1px 2px rgba(44, 62, 80, 0.07);
+  --glass-radius: 6px;
+  --glass-sheen: none;
+  --glass-blob: none;
+  --side-indicator-tint: #ffffff;
+}
+
+/* 冷灰底，无光斑、无颗粒 */
+body,
+.desktop,
+.portal {
+  background-color: var(--paper-bg);
+  background-image: none;
+}
+
+.desktop {
+  background: transparent;
+}
+
+/* 标题栏：纯白同色，仅底部一条浅蓝分隔线 */
+.titlebar {
+  background: var(--paper-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--glass-edge);
+  box-shadow: none;
+}
+
+/* 协议卡 / 面板：浅蓝实心面 */
+.proto,
+.panel-m {
+  background: var(--glass-face);
+  background-image: none;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.proto:hover,
+.panel-m:hover {
+  box-shadow: var(--glass-shadow);
+  border-color: var(--ls-surface-deep);
+}
+
+body[theme-mode='dark'] .proto:hover,
+body[theme-mode='dark'] .panel-m:hover {
+  box-shadow: var(--glass-shadow);
+  border-color: var(--glass-edge);
+}
+
+/* 卡片内部白面瓦片：地址 / 规则 / 设置行 */
+.proto.solo-on > .addr,
+.ledger.solo-on > .addr,
+.policy.solo-on .rule-line,
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-row {
+  background-color: var(--ls-white);
+  background-image: none;
+  border: 1px solid #dceef8;
+  border-radius: 6px;
+}
+
+body[theme-mode='dark'] .proto.solo-on > .addr,
+body[theme-mode='dark'] .ledger.solo-on > .addr,
+body[theme-mode='dark'] .policy.solo-on .rule-line,
+body[theme-mode='dark'] .card-grid-bottom.solo > section.settings-card.solo-on .settings-row {
+  background-color: var(--ls-white);
+  border-color: var(--glass-edge);
+}
+
+/* Semi 卡片 / 弹窗 / 抽屉 / 气泡：白面 + 浅蓝边 */
+.semi-card,
+.semi-modal,
+.semi-side-sheet,
+.semi-popover-content,
+.semi-popup-wrapper .semi-popup {
+  background-color: var(--ls-white);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--glass-edge);
+  border-radius: 6px;
+  box-shadow: var(--glass-shadow);
+}
+
+.semi-modal .semi-modal-content {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* 分隔线统一浅蓝色 */
+.proto-actions,
+.panel-eyebrow {
+  border-top-color: var(--glass-edge);
+  border-bottom-color: var(--glass-edge);
+}
+
+.rule-line {
+  border-bottom-color: var(--glass-edge);
+}
+
+/* 徽标 / 状态胶囊：白面 + 天空蓝边 */
+.proto-badge {
+  background: var(--ls-white);
+  border: 1px solid var(--ls-sky);
+  border-radius: 6px;
+  color: var(--ls-sky-deep);
+}
+
+.pill {
+  background: var(--ls-white);
+  border: 1px solid var(--glass-edge);
+}
+
+.pill.on {
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: #ffffff;
+}
+
+.pill.warn {
+  background: #ffe0e0;
+  color: #b02a2a;
+  border-color: #ff6b6b;
+}
+
+body[theme-mode='dark'] .pill {
+  background: var(--ls-white);
+}
+
+/* 进度条：白色槽 + 天空蓝填充 */
+.ledger-bar {
+  background: var(--ls-white);
+  box-shadow: none;
+  border-radius: 999px;
+}
+
+.ledger-bar i {
+  background: linear-gradient(90deg, #ff6b6b 0%, #ffa94d 18%, #ffd43b 36%, #51cf66 54%, #22b8cf 72%, #9775fa 100%);
+  border-radius: 999px;
+}
+
+/* 二维码白卡：保持纯白保证扫码对比度 */
+.qr-wrap img,
+.qr-box img {
+  background: #fff;
+  border: 1px solid var(--glass-edge);
+  box-shadow: none;
+  border-radius: 6px;
+}
+
+/* 标题栏主操作按钮：小圆角胶囊 */
+.titlebar-actions .semi-button {
+  border-radius: 6px;
+}
+
+/* 门户头部 / 状态栏：浅蓝面 */
+.portal-header,
+.portal-status {
+  background-color: var(--ls-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.portal-header,
+.portal-status {
+  background-color: var(--ls-surface);
+  border-color: var(--glass-edge);
+}
+
+/* 门户上传面板 / 预览区：白面 */
+.upload-panel,
+.preview-body {
+  background-color: var(--ls-white);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--glass-edge);
+  border-radius: 6px;
+}
+
+/* 尊重系统"减弱动态效果"偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .proto,
+  .panel-m,
+  .semi-card {
+    transition: none;
+  }
+
+  .proto:hover,
+  .panel-m:hover {
+    transform: none;
+    box-shadow: var(--glass-shadow);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   左侧功能栏：标题栏下方分左右两栏；侧栏与标题栏同底色（纯白），
+   主操作以统一按钮竖排，右侧为内容显示区
+   --------------------------------------------------------------------------- */
+.desktop-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  position: relative;
+  flex: none;
+  width: 148px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background-color: var(--paper-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-right: 1px solid var(--glass-edge);
+  box-shadow: none;
+}
+
+/* 滑动指示器：绝对定位的高亮底板，随选中项 translateY 平移。
+   按钮高 38 + 间距 6 = 44px 步进；放在 .side-btn 下方，按钮自身透明化后
+   只保留文字与图标，形成"光标在导航槽内滑动"的质感。 */
+.side-indicator {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: calc(100% - 20px);
+  height: 38px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--lumin-primary) 0%, var(--lumin-glow) 100%);
+  border: 1px solid var(--lumin-primary);
+  box-shadow: 0 0 16px rgba(var(--lumin-glow-rgb), 0.3);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  will-change: transform;
+  z-index: 0;
+}
+
+body[theme-mode='dark'] .side-indicator {
+  box-shadow: none;
+}
+
+
+.side-btn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  width: 100%;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--semi-color-text-0);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.side-btn:hover {
+  background-color: var(--glass-face);
+}
+
+.side-btn:active {
+  background-color: var(--glass-face-strong);
+}
+
+.side-btn:focus-visible {
+  outline: 2px solid var(--semi-color-primary);
+  outline-offset: 1px;
+}
+
+.side-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--ls-sky-deep);
+}
+
+body[theme-mode='dark'] .sidebar {
+  box-shadow: none;
+}
+
+body[theme-mode='dark'] .side-btn:hover {
+  background-color: var(--glass-face);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-btn { transition: none; }
+  .side-indicator { transition: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   侧栏导航化：六个功能卡片转为左栏按钮，右侧仅显示选中的单个卡片
+   --------------------------------------------------------------------------- */
+.card-grid.solo,
+.card-grid-bottom.solo {
+  display: block;
+}
+
+.card-grid-bottom.solo {
+  margin-top: 0;
+}
+
+.card-grid.solo > section,
+.card-grid-bottom.solo > section {
+  display: none;
+}
+
+.card-grid.solo > section.solo-on,
+.card-grid-bottom.solo > section.solo-on {
+  display: block;
+}
+
+/* 侧栏分隔线：功能导航与全局操作分组 */
+.side-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--glass-edge-soft);
+}
+
+/* 选中态：高亮底板由 .side-indicator 承担，按钮自身仅加深文字与图标色。
+   滑块为萤火虫暖黄渐变，文字/图标用深蓝 #1a1f36 保证对比度。 */
+.side-btn.on {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--lumin-primary-contrast);
+  font-weight: 600;
+}
+
+.side-btn.on .side-ico {
+  color: var(--lumin-primary-contrast);
+  filter: none;
+}
+
+/* ---------------------------------------------------------------------------
+   单卡视图适配：卡片撑满右侧显示区，内部重新布局（瓦片化 / 加大字号 / 两列）
+   --------------------------------------------------------------------------- */
+
+/* 高度贯通：desktop-inner → 卡片容器 → 卡片，逐级撑满 */
+.desktop-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.card-grid.solo:has(> section.solo-on),
+.card-grid-bottom.solo:has(> section.solo-on) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-grid.solo:not(:has(> section.solo-on)),
+.card-grid-bottom.solo:not(:has(> section.solo-on)) {
+  display: none;
+}
+
+.card-grid.solo > section.solo-on,
+.card-grid-bottom.solo > section.solo-on {
+  flex: 1;
+}
+
+/* 卡片内部：换行 flex，头部/状态/操作占满整行，地址块自动并排 */
+.proto.solo-on,
+.panel-m.solo-on {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 14px;
+  padding: 22px 24px;
+}
+
+.proto.solo-on > .proto-top,
+.proto.solo-on > .proto-meta,
+.proto.solo-on > .proto-actions,
+.proto.solo-on > .semi-banner,
+.panel-m.solo-on > .panel-eyebrow,
+.panel-m.solo-on > .proto-actions {
+  flex: 1 1 100%;
+}
+
+/* 地址 / 目录：白色瓦片，等宽两列，字号加大 */
+.proto.solo-on > .addr,
+.ledger.solo-on > .addr {
+  flex: 1 1 280px;
+  margin: 0;
+  background-color: var(--ls-white);
+  background-image: none;
+  border: 1px solid var(--glass-edge);
+  border-radius: 6px;
+  padding: 13px 16px;
+}
+
+.proto.solo-on .addr-label,
+.ledger.solo-on .addr-label {
+  font-size: 13px;
+}
+
+.proto.solo-on .addr-text,
+.ledger.solo-on .addr-text {
+  font-size: 16px;
+}
+
+.proto.solo-on .proto-actions .semi-button,
+.panel-m.solo-on .proto-actions .semi-button {
+  height: 34px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+/* 存储台账：大数字 + 高进度条 */
+.ledger.solo-on .ledger-nums b {
+  font-size: 34px;
+}
+
+.ledger.solo-on .ledger-bar {
+  height: 12px;
+}
+
+/* 取件码：整卡居中，二维码放大 */
+.fetch.solo-on {
+  align-items: stretch;
+}
+
+.fetch.solo-on .qr-wrap {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+.fetch.solo-on .qr-wrap > img {
+  width: 172px;
+  height: 172px;
+  padding: 9px;
+}
+
+.fetch.solo-on .qr-wrap > .qr-empty-h {
+  flex: 1 1 100%;
+  text-align: center;
+}
+
+.fetch.solo-on .qr-side b {
+  font-size: 15px;
+}
+
+.fetch.solo-on .qr-side code {
+  font-size: 13px;
+}
+
+/* 投递规则：双列瓦片 */
+.policy.solo-on .rule-line {
+  flex: 1 1 46%;
+  margin: 0;
+  border-bottom: none;
+  background-color: var(--ls-white);
+  border: 1px solid var(--glass-edge);
+  border-radius: 6px;
+  padding: 12px 16px;
+  align-items: baseline;
+}
+
+.policy.solo-on .rl-k {
+  font-size: 13px;
+}
+
+.policy.solo-on .rl-v {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+body[theme-mode='dark'] .proto.solo-on > .addr,
+body[theme-mode='dark'] .ledger.solo-on > .addr,
+body[theme-mode='dark'] .policy.solo-on .rule-line {
+  background-color: var(--ls-white);
+}
+
+/* 修正：提升特异性，确保单卡内部为换行 flex 布局 */
+.card-grid.solo > section.proto.solo-on,
+.card-grid-bottom.solo > section.panel-m.solo-on {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 14px;
+  padding: 22px 24px;
+}
+
+/* 单卡内部 Grid 布局：panel-m 面板保留两列 */
+.card-grid-bottom.solo > section.panel-m.solo-on {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 22px 24px;
+  align-content: start;
+}
+
+/* 网页投递 / WebDAV 挂载 / 网络共享：卡片内容单排单列显示 */
+.card-grid.solo > section.proto.solo-on {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 22px 24px;
+  align-content: start;
+}
+
+/* 三张协议卡标题行下方增加分割线，与其它卡片（panel-eyebrow）一致 */
+.card-grid.solo > section.proto.solo-on > .proto-top {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--lumin-line);
+}
+
+/* 协议卡内地址块：标签与地址同行显示，宽度不足时长地址自动换行，按钮不换行 */
+.card-grid.solo > section.proto.solo-on > .addr {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+}
+
+.card-grid.solo > section.proto.solo-on > .addr > .addr-label,
+.card-grid.solo > section.proto.solo-on > .addr > .addr-head {
+  flex: 0 0 auto;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.card-grid.solo > section.proto.solo-on > .addr > .addr-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+
+.card-grid.solo > section.proto.solo-on > .addr > .addr-line > code.addr-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card-grid.solo > section.proto.solo-on > .addr > .addr-line > .semi-button {
+  flex: 0 0 auto;
+}
+
+/* 头部 / 状态行 / 操作行 / 横幅占满整行 */
+.card-grid.solo > section.proto.solo-on > .proto-top,
+.card-grid.solo > section.proto.solo-on > .proto-meta,
+.card-grid.solo > section.proto.solo-on > .proto-actions,
+.card-grid.solo > section.proto.solo-on > .semi-banner,
+.card-grid-bottom.solo > section.panel-m.solo-on > .panel-eyebrow,
+.card-grid-bottom.solo > section.panel-m.solo-on > .ledger-nums,
+.card-grid-bottom.solo > section.panel-m.solo-on > .ledger-bar,
+.card-grid-bottom.solo > section.panel-m.solo-on > .ledger-metrics,
+.card-grid-bottom.solo > section.panel-m.solo-on > .proto-actions,
+.card-grid-bottom.solo > section.panel-m.solo-on > .qr-wrap {
+  grid-column: 1 / -1;
+}
+
+/* 存储目录与取件码说明占满整行 */
+.card-grid-bottom.solo > section.ledger.solo-on > .addr {
+  grid-column: 1 / -1;
+}
+
+/* 存储台账「存储目录」标签与路径单行显示 */
+.card-grid-bottom.solo > section.ledger.solo-on > .addr {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.card-grid-bottom.solo > section.ledger.solo-on > .addr > .addr-label {
+  flex: 0 0 auto;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.card-grid-bottom.solo > section.ledger.solo-on > .addr > .addr-line {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.card-grid-bottom.solo > section.ledger.solo-on > .addr > .addr-line > code.addr-text {
+  overflow-wrap: anywhere;
+}
+
+/* 投递规则瓦片行内自适应基线对齐 */
+.card-grid-bottom.solo > section.policy.solo-on .rule-line {
+  align-items: baseline;
+}
+
+/* ---------------------------------------------------------------------------
+   按钮统一：卡片内所有按钮改为圆角矩形（6px，与侧栏/瓦片一致），字号统一 13px
+   --------------------------------------------------------------------------- */
+.desktop .semi-button {
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.desktop .semi-button .semi-button-content {
+  font-size: 13px;
+}
+
+/* 标题栏最小化/全屏/关闭保持方形通栏 */
+.desktop .window-actions .semi-button {
+  border-radius: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   按钮字号与右侧显示区协调：卡内操作按钮 14px / 38px，行内小按钮 14px / 30px
+   --------------------------------------------------------------------------- */
+.card-grid.solo > section.solo-on .proto-actions .semi-button,
+.card-grid-bottom.solo > section.solo-on .proto-actions .semi-button {
+  height: 38px;
+  padding: 0 22px;
+  font-size: 14px;
+}
+
+.card-grid.solo > section.solo-on .addr-line .semi-button,
+.card-grid-bottom.solo > section.solo-on .addr-line .semi-button {
+  height: 30px;
+  font-size: 14px;
+}
+
+.side-btn {
+  font-size: 14px;
+}
+
+/* ---------------------------------------------------------------------------
+   服务设置卡片：弹窗迁入显示区，设置行瓦片化
+   --------------------------------------------------------------------------- */
+.card-grid-bottom.solo > section.settings-card.solo-on {
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on > .settings-form {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-row {
+  margin: 0;
+  border-bottom: none;
+  background-color: var(--glass-face);
+  border: 1px solid var(--glass-edge);
+  border-radius: 6px;
+  padding: 12px 16px;
+  gap: 16px;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-label {
+  flex: none;
+  width: auto;
+  min-width: 120px;
+  font-size: 14px;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-control {
+  gap: 10px;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-hint {
+  font-size: 12.5px;
+}
+
+body[theme-mode='dark'] .card-grid-bottom.solo > section.settings-card.solo-on .settings-row {
+  background-color: var(--glass-face);
+}
+
+/* 设置卡片：Radio 组替换下拉菜单，按钮型单选统一圆角 */
+.card-grid-bottom.solo > section.settings-card.solo-on .semi-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .semi-radio-group .semi-button {
+  height: 32px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------------------
+   设置卡片紧凑重设计：双列网格 + 开关合并 + 隐藏右侧滚动条
+   --------------------------------------------------------------------------- */
+
+/* 主内容区滚动条不再显示（滚轮仍可滚动） */
+.desktop-scroll {
+  scrollbar-width: none;
+}
+
+.desktop-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 双列紧凑网格 */
+.card-grid-bottom.solo > section.settings-card.solo-on {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on > .panel-eyebrow,
+.card-grid-bottom.solo > section.settings-card.solo-on > .proto-actions {
+  grid-column: 1 / -1;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-row {
+  margin: 0;
+  padding: 7px 12px;
+  gap: 10px;
+  border-radius: 6px;
+  background-color: var(--glass-face);
+  border: 1px solid var(--glass-edge);
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-row.full {
+  grid-column: 1 / -1;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-label {
+  flex: none;
+  width: auto;
+  min-width: 76px;
+  font-size: 13px;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-hint {
+  flex: none;
+  font-size: 12px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.5;
+}
+
+/* 控件自适应占满所在列 */
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-control .semi-input,
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-control .semi-input-number,
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-control .semi-select,
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-control .semi-select-selection {
+  width: 100% !important;
+}
+
+/* 功能开关合并瓦片：3 列芯片 */
+.card-grid-bottom.solo > section.settings-card.solo-on .switch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .switch-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--semi-color-text-0);
+  white-space: nowrap;
+}
+
+body[theme-mode='dark'] .card-grid-bottom.solo > section.settings-card.solo-on .settings-row {
+  background-color: var(--glass-face);
+}
+
+/* 修正：settings-form 自身跨双列并作为双列网格（此前整个表单只占一列） */
+.card-grid-bottom.solo > section.settings-card.solo-on > .settings-form {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-row {
+  margin: 0;
+  padding: 6px 12px;
+  min-height: 56px;
+  align-items: center;
+}
+/* P1-3 控件限宽，避免半宽行输入被拉到 741px */
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-control .semi-input,
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-control .semi-input-number,
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-control .semi-select,
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-control .semi-select-selection {
+  max-width: 520px;
+}
+
+.card-grid-bottom.solo > section.settings-card.solo-on .switch-grid {
+  grid-column: 1 / -1;
+}
+
+/* P1-4 存储目录行：输入框 + 选择目录按钮，按钮固定 96px 与输入框对齐 */
+.path-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  width: 100%;
+}
+
+.path-picker .semi-input-wrapper {
+  width: auto;
+  max-width: 520px;
+}
+
+.path-picker .semi-input {
+  max-width: 520px !important;
+}
+
+.path-picker .semi-button {
+  min-width: 96px;
+  height: 40px;
+  background: var(--lumin-primary-soft) !important;
+  border-color: var(--lumin-primary) !important;
+  color: var(--lumin-ink) !important;
+}
+
+/* 侧栏按钮：扁平透明，悬停白面，选中态由天空蓝滑动指示器承担 */
+.side-btn {
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.side-btn:hover {
+  background-color: var(--ls-white);
+  border-color: var(--glass-edge);
+  box-shadow: none;
+}
+
+.side-btn:active {
+  background-color: var(--ls-surface);
+  border-color: var(--ls-surface-deep);
+  box-shadow: none;
+}
+
+.side-btn.on {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+body[theme-mode='dark'] .side-btn {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+body[theme-mode='dark'] .side-btn:hover {
+  background-color: var(--ls-white);
+  border-color: var(--glass-edge);
+}
+
+body[theme-mode='dark'] .side-btn:active {
+  background-color: var(--ls-surface);
+}
+
+body[theme-mode='dark'] .side-btn.on {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+/* 侧栏分隔线 */
+.side-sep {
+  background: var(--glass-edge);
+}
+
+/* 侧栏未选中图标：天空蓝（选中态深墨蓝由上方 .side-btn.on .side-ico 控制） */
+.side-ico {
+  color: var(--ls-sky-deep);
+  filter: none;
+}
+
+/* 眉标短划与台账数字 */
+.panel-eyebrow > span:first-child::before {
+  background-color: var(--ls-sky-deep);
+}
+
+.panel-eyebrow {
+  background-color: transparent;
+  color: var(--ls-ink);
+}
+
+/* 台账进度与数字 */
+.ledger-nums b {
+  color: var(--ls-ink);
+}
+
+/* 地址文字 */
+.addr-text {
+  color: var(--ls-ink);
+}
+
+/* 按钮统一 6px 圆角 */
+.desktop .semi-button {
+  border-radius: 6px;
+}
+
+.desktop .window-actions .semi-button {
+  border-radius: 0;
+}
+
+/* 扫码连接卡片：二维码在上放大，网址与说明移至下方居中 */
+.fetch.solo-on .qr-wrap {
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fetch.solo-on .qr-wrap > img {
+  width: 220px;
+  height: 220px;
+  padding: 10px;
+}
+
+.fetch.solo-on .qr-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+body,
+body[theme-mode='light'],
+body[theme-mode='dark'] {
+  --card-radius: 8px;
+  --card-pad: 16px;
+  --btn-primary-bg: #0069d9;
+  --btn-primary-hover: #0056b3;
+  --btn-primary-active: #004a99;
+  --btn-on-primary: #ffffff;
+}
+  --btn-on-primary: #ffffff;
+}
+
+/* 三类卡片共用同一套面 / 边 / 圆角 / 阴影 */
+.semi-card,
+.proto,
+.panel-m,
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-row {
+  border-radius: var(--card-radius) !important;
+  border: 1px solid var(--glass-edge) !important;
+  box-shadow: var(--paper-shadow) !important;
+}
+.card-grid .semi-card-body,
+.card-grid-bottom .semi-card-body { padding: var(--card-pad); }
+.proto, .panel-m { padding: var(--card-pad); gap: 10px; }
+
+/* primary 按钮：标准蓝底白字，hover/active 保持同色系 */
+.semi-button-primary {
+  background-color: var(--btn-primary-bg) !important;
+  border: 1px solid var(--btn-primary-bg) !important;
+  color: var(--btn-on-primary) !important;
+}
+.semi-button-primary:hover {
+  background-color: var(--btn-primary-hover) !important;
+  border-color: var(--btn-primary-hover) !important;
+}
+.semi-button-primary:active {
+  background-color: var(--btn-primary-active) !important;
+  border-color: var(--btn-primary-active) !important;
+}
+.semi-button-primary .semi-button-content { color: var(--btn-on-primary) !important; }
+
+/* light / borderless / ghost 按钮：文字用深蓝 #0056b3，避免标准蓝在冷灰底上发虚 */
+.desktop .semi-button-light:not(.semi-button-danger),
+.portal-inner .semi-button-light:not(.semi-button-danger),
+.desktop .semi-button-borderless:not(.semi-button-danger),
+.portal-inner .semi-button-borderless:not(.semi-button-danger),
+.desktop .semi-button-ghost:not(.semi-button-danger),
+.portal-inner .semi-button-ghost:not(.semi-button-danger) {
+  color: #0056b3 !important;
+  background-color: var(--ls-white) !important;
+  border: 1px solid var(--glass-edge) !important;
+}
+.desktop .semi-button-light:not(.semi-button-danger):hover,
+.portal-inner .semi-button-light:not(.semi-button-danger):hover,
+.desktop .semi-button-borderless:not(.semi-button-danger):hover,
+.portal-inner .semi-button-borderless:not(.semi-button-danger):hover,
+.desktop .semi-button-ghost:not(.semi-button-danger):hover,
+.portal-inner .semi-button-ghost:not(.semi-button-danger):hover {
+  background-color: var(--paper-secondary-soft) !important;
+}
+/* 状态胶囊：开启态标准蓝底白字，警示态珊瑚红系 */
+.pill.on {
+  background: var(--btn-primary-bg) !important;
+  border-color: var(--btn-primary-bg) !important;
+  color: #ffffff !important;
+}
+.pill.warn { background: #ffe0e0 !important; color: #b02a2a !important; border-color: #ff6b6b !important; }
+
+/* 禁用按钮保留可辨识度，不做成隐形 */
+.desktop .semi-button:disabled,
+.portal-inner .semi-button:disabled { opacity: 0.55; }

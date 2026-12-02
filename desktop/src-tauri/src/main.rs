@@ -1,4 +1,4 @@
-//! Ferry（飞递）桌面端（Tauri 2）：进程内嵌 HTTP/WebDAV 与 SMB 文件服务。
+//! Lumin（萤火虫）桌面端（Tauri 2）：进程内嵌 HTTP/WebDAV 与 SMB 文件服务。
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -7,7 +7,7 @@ mod state;
 
 use std::sync::Arc;
 
-use ferry_server::settings::SettingsService;
+use lumin_server::settings::SettingsService;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -36,8 +36,8 @@ fn main() {
             let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &web, &quit])?;
 
-            let mut builder = TrayIconBuilder::with_id("ferry-tray")
-                .tooltip("飞递局域网文件服务")
+            let mut builder = TrayIconBuilder::with_id("lumin-tray")
+                .tooltip("萤火虫局域网文件服务")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
@@ -48,7 +48,7 @@ fn main() {
                     }
                     "quit" => {
                         // 先移除托盘图标再退出，避免通知区域残留“幽灵”图标。
-                        let _ = app.remove_tray_by_id("ferry-tray");
+                        let _ = app.remove_tray_by_id("lumin-tray");
                         app.exit(0);
                     }
                     _ => {}
@@ -91,6 +91,7 @@ fn main() {
             commands::qr_code,
             commands::open_web,
             commands::open_path,
+            commands::pick_folder,
             commands::window_minimize,
             commands::window_hide,
             commands::window_toggle_maximize,
@@ -98,12 +99,12 @@ fn main() {
             commands::window_start_dragging,
         ])
         .build(tauri::generate_context!())
-        .expect("飞递启动失败");
+        .expect("萤火虫启动失败");
 
     app.run(|app_handle, event| {
         if let RunEvent::ExitRequested { .. } = event {
             // 退出前兜底移除托盘图标（如关闭主窗口直接退出时）。
-            let _ = app_handle.remove_tray_by_id("ferry-tray");
+            let _ = app_handle.remove_tray_by_id("lumin-tray");
             let state = app_handle.state::<DesktopState>().inner().clone();
             tauri::async_runtime::block_on(async move {
                 commands::stop_services(&state).await;

@@ -6,16 +6,16 @@ import {
   Input,
   Modal,
   Progress,
+  Radio,
+  RadioGroup,
   Space,
   Table,
   Tag,
   Toast,
   Tooltip
 } from '@douyinfe/semi-ui'
-import { IconMoon, IconSun } from '@douyinfe/semi-icons'
-import ferryIcon from '../assets/ferry-icon.png'
+import luminIcon from '../assets/lumin-icon.png'
 import { api, formatBytes, formatTime, getDataMode } from '../lib/api'
-import { getThemePreference, resolveTheme, toggleTheme } from '../theme'
 import type {
   AuditItem,
   AuthMe,
@@ -24,8 +24,13 @@ import type {
   TrashItem,
   UploadTask
 } from '../lib/types'
+import AuthModals from './AuthModals'
+import ListSkeleton from './ListSkeleton'
+import StatusFooter from './StatusFooter'
+import UserAdmin from './UserAdmin'
 
-type TabKey = 'files' | 'trash' | 'audit'
+type TabKey = 'files' | 'trash' | 'audit' | 'users'
+type AreaKey = 'public' | 'private'
 type PromptKind = 'folder' | 'rename' | 'move' | null
 
 const notify = {
@@ -45,11 +50,16 @@ const promptTitle: Record<Exclude<PromptKind, null>, string> = {
   move: '移动到'
 }
 
-/** 审计事件动作码 → 中文，兼容演示数据里的 `auth.login` / `file.upload` 前缀。 */
+/** 审计事件动作码 → 中文，兼容 `auth.login` / `file.upload` / `user.create` 等前缀。 */
 const AUDIT_ACTIONS: Record<string, string> = {
   setup: '初始化密码',
-  login: '管理员登录',
+  login: '登录',
   logout: '退出登录',
+  register: '注册',
+  'user.create': '新建用户',
+  'user.reset-password': '重置密码',
+  'user.set-enabled': '启用/停用用户',
+  'user.delete': '删除用户',
   mkdir: '新建文件夹',
   rename: '重命名',
   move: '移动',
@@ -62,6 +72,8 @@ const AUDIT_ACTIONS: Record<string, string> = {
 }
 
 const auditActionLabel = (action: string): string => {
+  // 先匹配完整动作码（区分 user.delete / file.delete），再回退到后缀。
+  if (AUDIT_ACTIONS[action]) return AUDIT_ACTIONS[action]
   const key = action.includes('.') ? action.slice(action.lastIndexOf('.') + 1) : action
   return AUDIT_ACTIONS[key] ?? (action || '—')
 }
@@ -77,6 +89,8 @@ const auditResult = (result: string): { label: string; color: 'green' | 'red' | 
       return { label: '请求无效', color: 'orange' }
     case 'ratelimited':
       return { label: '触发限流', color: 'orange' }
+    case 'disabled':
+      return { label: '已停用', color: 'orange' }
     default:
       return { label: '成功', color: 'green' }
   }
@@ -96,7 +110,6 @@ function useIsMobile() {
 }
 
 export default function WebPortal() {
-  const [dark, setDark] = useState(() => resolveTheme(getThemePreference()) === 'dark')
   const [tab, setTab] = useState<TabKey>('files')
   const [path, setPath] = useState('')
   const [query, setQuery] = useState('')
@@ -105,12 +118,14 @@ export default function WebPortal() {
   const [info, setInfo] = useState<SystemInfo | null>(null)
   const [me, setMe] = useState<AuthMe>({ authenticated: false, needSetup: false })
   const [loginVisible, setLoginVisible] = useState(false)
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
+  const [registerVisible, setRegisterVisible] = useState(false)
+  const [area, setArea] = useState<AreaKey>('public')
+  const [browsingUser, setBrowsingUser] = useState<string | null>(null)
   const [uploads, setUploads] = useState<UploadTask[]>([])
   const [uploadPanel, setUploadPanel] = useState(false)
   const [trash, setTrash] = useState<TrashItem[]>([])
   const [audit, setAudit] = useState<AuditItem[]>([])
+  const [loading, setLoading] = useState(false)
   const [prompt, setPrompt] = useState<PromptKind>(null)
   const [promptValue, setPromptValue] = useState('')
   const [promptTarget, setPromptTarget] = useState('')
@@ -119,16 +134,40 @@ export default function WebPortal() {
   const fileInput = useRef<HTMLInputElement>(null)
   const isMobile = useIsMobile()
 
+  const isAdmin = me.role === 'admin'
+  // 公共区写（folder/rename/move/delete）仅管理员；私有区登录用户全权（管理员浏览他人区同理）。
+  const canWrite = area === 'private' ? me.authenticated : isAdmin
+  const fileArea = area === 'private' ? { area, user: isAdmin ? browsingUser : null } : undefined
+  const areaLabel =
+    area === 'private' ? (browsingUser ? `用户 ${browsingUser} 的私有区` : '我的私有区') : '公共区'
+
   const loadFiles = useCallback(async () => {
-    setEntries(await api.listFiles(path, query))
-  }, [path, query])
+    const currentArea =
+      area === 'private' ? { area, user: isAdmin ? browsingUser : null } : undefined
+    setLoading(true)
+    try {
+      setEntries(await api.listFiles(path, query, currentArea))
+    } finally {
+      setLoading(false)
+    }
+  }, [path, query, area, browsingUser, isAdmin])
 
   const loadTrash = useCallback(async () => {
-    setTrash(await api.trashList())
+    setLoading(true)
+    try {
+      setTrash(await api.trashList())
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   const loadAudit = useCallback(async () => {
-    setAudit(await api.auditList(200))
+    setLoading(true)
+    try {
+      setAudit(await api.auditList(200))
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   useEffect(() => {
@@ -148,6 +187,14 @@ export default function WebPortal() {
     setSelected([])
   }
 
+  /** 切换区域（公共区 / 我的私有区 / 退出用户区浏览）时重置路径。 */
+  const switchArea = (next: AreaKey) => {
+    if (next === area && next === 'public') return
+    if (next === 'public') setBrowsingUser(null)
+    setArea(next)
+    navigate('')
+  }
+
   const toggleSelect = (target: string) =>
     setSelected((previous) =>
       previous.includes(target) ? previous.filter((item) => item !== target) : [...previous, target]
@@ -163,9 +210,9 @@ export default function WebPortal() {
     const value = promptValue.trim()
     if (!value || !prompt) return
     try {
-      if (prompt === 'folder') await api.createFolder(path, value)
-      if (prompt === 'rename') await api.renameFile(promptTarget, value)
-      if (prompt === 'move') await api.moveFile(promptTarget, value)
+      if (prompt === 'folder') await api.createFolder(path, value, fileArea)
+      if (prompt === 'rename') await api.renameFile(promptTarget, value, fileArea)
+      if (prompt === 'move') await api.moveFile(promptTarget, value, fileArea)
       notify.success(`${promptTitle[prompt]}成功`)
       setPrompt(null)
       setSelected([])
@@ -177,7 +224,7 @@ export default function WebPortal() {
 
   const removeSelected = async () => {
     if (!selected.length) return
-    await api.deleteFiles(selected)
+    await api.deleteFiles(selected, fileArea)
     setConfirmVisible(false)
     notify.success(`已将 ${selected.length} 项移入回收站`)
     setSelected([])
@@ -189,28 +236,12 @@ export default function WebPortal() {
       notify.info('演示模式下打包下载需连接文件服务')
       return
     }
-    window.location.href = api.zipUrl(selected)
+    window.location.href = api.zipUrl(selected, fileArea)
   }
 
-  const doLogin = async () => {
-    if (!password) {
-      notify.error('请输入密码')
-      return
-    }
-    if (me.needSetup && password !== confirmPassword) {
-      notify.error('两次输入的密码不一致')
-      return
-    }
-    const ok = me.needSetup ? await api.authSetup(password) : await api.authLogin(password)
-    if (!ok) {
-      notify.error('登录失败，请检查密码')
-      return
-    }
+  /** 登录/初始化成功后刷新会话与文件列表（登录弹窗内的输入状态由 AuthModals 自持）。 */
+  const handleAuthed = async () => {
     setMe(await api.authMe())
-    setLoginVisible(false)
-    setPassword('')
-    setConfirmPassword('')
-    notify.success('已登录管理员')
     await loadFiles()
   }
 
@@ -218,6 +249,7 @@ export default function WebPortal() {
     await api.authLogout()
     setMe(await api.authMe())
     setTab('files')
+    switchArea('public')
     notify.success('已退出登录')
   }
 
@@ -231,8 +263,12 @@ export default function WebPortal() {
       const task: UploadTask = { id, name: file.name, size: file.size, percent: 0, status: 'uploading' }
       setUploads((previous) => [...previous, task])
       try {
-        await api.uploadFile(file, path, (percent) =>
-          setUploads((previous) => previous.map((item) => (item.id === id ? { ...item, percent } : item)))
+        await api.uploadFile(
+          file,
+          path,
+          (percent) =>
+            setUploads((previous) => previous.map((item) => (item.id === id ? { ...item, percent } : item))),
+          fileArea
         )
         setUploads((previous) =>
           previous.map((item) => (item.id === id ? { ...item, percent: 100, status: 'done' } : item))
@@ -250,13 +286,24 @@ export default function WebPortal() {
 
   const segments = path.split('/').filter(Boolean)
 
+  const allSelected = entries.length > 0 && entries.every((item) => selected.includes(item.path))
+  const someSelected = entries.some((item) => selected.includes(item.path))
+
   const fileColumns = [
     {
-      title: '',
+      title: (
+        <Checkbox
+          aria-label="全选当前目录"
+          aria-checked={allSelected ? 'true' : someSelected ? 'mixed' : 'false'}
+          checked={allSelected}
+          indeterminate={someSelected && !allSelected}
+          onChange={() => setSelected(allSelected ? [] : entries.map((item) => item.path))}
+        />
+      ),
       dataIndex: 'path',
       width: 44,
       render: (_text: unknown, record: FileEntry) => (
-        <Checkbox checked={selected.includes(record.path)} onChange={() => toggleSelect(record.path)} />
+        <Checkbox aria-label={`选择 ${record.name}`} checked={selected.includes(record.path)} onChange={() => toggleSelect(record.path)} />
       )
     },
     {
@@ -276,6 +323,7 @@ export default function WebPortal() {
       render: (_text: unknown, record: FileEntry) => (
         <Button
           className={`name-cell ${record.kind === 'folder' ? 'is-folder' : 'is-file'}`}
+          type="tertiary"
           theme="borderless"
           size="small"
           title={record.name}
@@ -307,18 +355,30 @@ export default function WebPortal() {
       dataIndex: 'path',
       width: 210,
       render: (_text: unknown, record: FileEntry) => (
-        <Space>
-          <Button size="small" theme="borderless" onClick={() => openPrompt('rename', record.path, record.name)}>
+        <Space className="file-row-actions">
+          <Button
+            size="small"
+            type="tertiary"
+            theme="borderless"
+            disabled={!canWrite}
+            onClick={() => openPrompt('rename', record.path, record.name)}
+          >
             重命名
           </Button>
-          <Button size="small" theme="borderless" onClick={() => openPrompt('move', record.path, record.parent)}>
+          <Button
+            size="small"
+            type="tertiary"
+            theme="borderless"
+            disabled={!canWrite}
+            onClick={() => openPrompt('move', record.path, record.parent)}
+          >
             移动
           </Button>
           <Button
             size="small"
             theme="borderless"
             type="danger"
-            disabled={!me.authenticated}
+            disabled={!canWrite}
             onClick={() => {
               setSelected([record.path])
               setConfirmVisible(true)
@@ -334,6 +394,13 @@ export default function WebPortal() {
   const trashColumns = [
     { title: '名称', dataIndex: 'name', render: (text: unknown) => <strong>{String(text ?? '')}</strong> },
     { title: '原路径', dataIndex: 'path', ellipsis: true },
+    {
+      title: '删除者',
+      dataIndex: 'owner',
+      width: 120,
+      ellipsis: true,
+      render: (text: unknown) => <span className="cell-nowrap">{String(text ?? '') || '—'}</span>
+    },
     { title: '大小', dataIndex: 'size', width: 110, render: (text: unknown) => formatBytes(Number(text ?? 0)) },
     {
       title: '删除时间',
@@ -350,6 +417,7 @@ export default function WebPortal() {
         <Space>
           <Button
             size="small"
+            type="tertiary"
             theme="borderless"
             onClick={() => void api.trashRestore(record.id).then(() => Promise.all([loadTrash(), loadFiles()]))}
           >
@@ -414,41 +482,46 @@ export default function WebPortal() {
   return (
     <div className="portal">
       <header className="portal-header">
-        <div className="portal-brand">
-          <img className="brand-logo portal-logo" src={ferryIcon} alt="" />
-          <h1>{info?.siteName || '飞递 Ferry'}</h1>
-          <Tag size="small" color="blue" type="light">v{info?.version || '-'}</Tag>
-        </div>
-        <nav className="portal-nav">
-          {navButton('files', '文件')}
-          {navButton('trash', '回收站', !me.authenticated)}
-          {navButton('audit', '日志', !me.authenticated)}
-        </nav>
-        <div className="portal-search">
-          <Input
-            value={query}
-            onChange={(value) => setQuery(String(value))}
-            placeholder="搜索当前目录"
-          />
-        </div>
-        <Tooltip content={dark ? '切换浅色' : '切换深色'}>
+        <div className="portal-header-inner">
+          <div className="portal-brand">
+            <img className="brand-logo portal-logo" src={luminIcon} alt="" />
+            <h1>{info?.siteName || '萤火虫 Lumin'}</h1>
+            <Tag size="small" color="blue" type="light">v{info?.version || '-'}</Tag>
+          </div>
+          <nav className="portal-nav">
+            {navButton('files', '文件')}
+            {navButton('trash', '回收站', !me.authenticated)}
+            {navButton('users', '用户管理', !isAdmin)}
+            {navButton('audit', '日志', !me.authenticated)}
+          </nav>
+          <div className="portal-search">
+            <Input
+              aria-label="搜索当前目录"
+              value={query}
+              onChange={(value) => setQuery(String(value))}
+              placeholder="搜索当前目录"
+              inputMode="search"
+              enterKeyHint="search"
+            />
+          </div>
+          {!me.authenticated && me.allowRegistration ? (
+            <Button
+              size="small"
+              className="portal-login"
+              onClick={() => setRegisterVisible(true)}
+            >
+              注册
+            </Button>
+          ) : null}
           <Button
             size="small"
-            theme="borderless"
-            className="portal-theme"
-            icon={dark ? <IconSun /> : <IconMoon />}
-            aria-label="切换主题"
-            onClick={() => setDark(resolveTheme(toggleTheme()) === 'dark')}
-          />
-        </Tooltip>
-        <Button
-          size="small"
-          className="portal-login"
-          type={me.authenticated ? 'tertiary' : 'primary'}
-          onClick={() => (me.authenticated ? void doLogout() : setLoginVisible(true))}
-        >
-          {me.authenticated ? '退出登录' : '管理员登录'}
-        </Button>
+            className="portal-login"
+            type={me.authenticated ? 'tertiary' : 'primary'}
+            onClick={() => (me.authenticated ? void doLogout() : setLoginVisible(true))}
+          >
+            {me.authenticated ? '退出登录' : '登录'}
+          </Button>
+        </div>
       </header>
 
       <div className="portal-body">
@@ -457,30 +530,49 @@ export default function WebPortal() {
             <>
               <div className="portal-toolbar">
                 <div className="addr-line">
-                  <Button size="small" theme="borderless" onClick={() => navigate('')}>全部文件</Button>
+                  <Button size="small" type="tertiary" theme="borderless" onClick={() => navigate('')}>{areaLabel}</Button>
                   {segments.map((segment, index) => (
                     <span key={`${segment}-${index}`} className="addr-line">
                       <span className="settings-hint">/</span>
-                      <Button size="small" theme="borderless" onClick={() => navigate(segments.slice(0, index + 1).join('/'))}>
+                      <Button size="small" type="tertiary" theme="borderless" onClick={() => navigate(segments.slice(0, index + 1).join('/'))}>
                         {segment}
                       </Button>
                     </span>
                   ))}
                 </div>
                 <Space>
+                  {me.role === 'user' ? (
+                    <RadioGroup
+                      type="button"
+                      buttonSize="small"
+                      value={area}
+                      onChange={({ target }) => switchArea(String(target.value) as AreaKey)}
+                    >
+                      <Radio value="public">公共区</Radio>
+                      <Radio value="private">我的私有区</Radio>
+                    </RadioGroup>
+                  ) : null}
+                  {browsingUser ? (
+                    <>
+                      <Tag size="small" color="blue" type="light">
+                        用户 {browsingUser} 的私有区
+                      </Tag>
+                      <Button size="small" type="tertiary" onClick={() => switchArea('public')}>返回公共区</Button>
+                    </>
+                  ) : null}
                   <input ref={fileInput} type="file" multiple hidden onChange={(event) => void handleFileChange(event)} />
                   <Button type="primary" size="small" onClick={() => fileInput.current?.click()}>上传文件</Button>
-                  <Button size="small" disabled={!me.authenticated} onClick={() => openPrompt('folder')}>新建文件夹</Button>
-                  <Button size="small" theme="light" onClick={() => void loadFiles()}>刷新</Button>
+                  <Button size="small" type="tertiary" disabled={!canWrite} onClick={() => openPrompt('folder')}>新建文件夹</Button>
+                  <Button size="small" type="tertiary" theme="light" onClick={() => void loadFiles()}>刷新</Button>
                 </Space>
               </div>
 
               {selected.length > 0 ? (
                 <div className="selection-bar">
                   <span>已选择 {selected.length} 项</span>
-                  <Button size="small" onClick={downloadZip}>打包下载</Button>
-                  <Button size="small" type="danger" disabled={!me.authenticated} onClick={() => setConfirmVisible(true)}>删除</Button>
-                  <Button size="small" theme="borderless" onClick={() => setSelected([])}>取消</Button>
+                  <Button size="small" type="tertiary" onClick={downloadZip}>打包下载</Button>
+                  <Button size="small" type="danger" disabled={!canWrite} onClick={() => setConfirmVisible(true)}>删除</Button>
+                  <Button size="small" type="tertiary" theme="borderless" onClick={() => setSelected([])}>取消</Button>
                 </div>
               ) : null}
 
@@ -488,7 +580,7 @@ export default function WebPortal() {
                 <div className="upload-panel">
                   <Space style={{ marginBottom: 8 }}>
                     <strong>上传队列</strong>
-                    <Button size="small" theme="borderless" onClick={() => setUploads([])}>清空已完成</Button>
+                    <Button size="small" type="tertiary" theme="borderless" onClick={() => setUploads([])}>清空已完成</Button>
                   </Space>
                   {uploads.map((task) => (
                     <div className="upload-row" key={task.id}>
@@ -505,12 +597,14 @@ export default function WebPortal() {
                 </div>
               ) : null}
 
-              {entries.length === 0 ? (
+              {loading ? (
+                <ListSkeleton rows={6} mobile={isMobile} />
+              ) : entries.length === 0 ? (
                 <Empty title="这个文件夹是空的" description="上传文件，或切换到其它目录查看。" />
               ) : isMobile ? (
                 <div className="mobile-list">
                   {entries.map((entry) => (
-                    <div className="mobile-item" key={entry.path}>
+                    <div className={`mobile-item${selected.includes(entry.path) ? ' is-selected' : ''}`} key={entry.path}>
                       <Checkbox
                         checked={selected.includes(entry.path)}
                         onChange={() => toggleSelect(entry.path)}
@@ -532,17 +626,29 @@ export default function WebPortal() {
                           <span className="cell-nowrap">{formatTime(entry.modified)}</span>
                         </div>
                         <div className="mobile-item-actions">
-                          <Button size="small" theme="borderless" onClick={() => openPrompt('rename', entry.path, entry.name)}>
+                          <Button
+                            size="small"
+                            type="tertiary"
+                            theme="borderless"
+                            disabled={!canWrite}
+                            onClick={() => openPrompt('rename', entry.path, entry.name)}
+                          >
                             重命名
                           </Button>
-                          <Button size="small" theme="borderless" onClick={() => openPrompt('move', entry.path, entry.parent)}>
+                          <Button
+                            size="small"
+                            type="tertiary"
+                            theme="borderless"
+                            disabled={!canWrite}
+                            onClick={() => openPrompt('move', entry.path, entry.parent)}
+                          >
                             移动
                           </Button>
                           <Button
                             size="small"
                             theme="borderless"
                             type="danger"
-                            disabled={!me.authenticated}
+                            disabled={!canWrite}
                             onClick={() => {
                               setSelected([entry.path])
                               setConfirmVisible(true)
@@ -561,19 +667,44 @@ export default function WebPortal() {
             </>
           ) : null}
 
+          {tab === 'users' ? (
+            <UserAdmin
+              onBrowse={(username) => {
+                setBrowsingUser(username)
+                setArea('private')
+                setTab('files')
+                navigate('')
+              }}
+              onChanged={() => {
+                void loadAudit()
+              }}
+            />
+          ) : null}
+
           {tab === 'trash' ? (
             <>
               <div className="portal-toolbar">
                 <div className="portal-page-head">
                   <h2>回收站</h2>
-                  <p>保留期内可随时恢复或彻底删除。</p>
+                  <p>保留期内可随时恢复或彻底删除；普通用户仅见自己删除的条目。</p>
                 </div>
                 <Space>
-                  <Button size="small" onClick={() => void loadTrash()}>刷新</Button>
-                  <Button size="small" type="danger" onClick={() => void api.trashClear().then(loadTrash)}>清空回收站</Button>
+                  <Button size="small" type="tertiary" onClick={() => void loadTrash()}>刷新</Button>
+                  <Tooltip content={isAdmin ? '' : '仅管理员可清空回收站'}>
+                    <Button
+                      size="small"
+                      type="danger"
+                      disabled={!isAdmin}
+                      onClick={() => void api.trashClear().then(loadTrash)}
+                    >
+                      清空回收站
+                    </Button>
+                  </Tooltip>
                 </Space>
               </div>
-              {isMobile ? (
+              {loading ? (
+                <ListSkeleton rows={4} mobile={isMobile} />
+              ) : isMobile ? (
                 <div className="mobile-list">
                   {trash.map((item) => (
                     <div className="mobile-item" key={item.id}>
@@ -581,12 +712,14 @@ export default function WebPortal() {
                         <strong className="mobile-item-name">{item.name}</strong>
                         <div className="mobile-item-meta">
                           <span>原路径：{item.path}</span>
+                          <span>删除者：{item.owner || '—'}</span>
                           <span>{formatBytes(item.size)}</span>
                           <span className="cell-nowrap">{formatTime(item.deletedAt)}</span>
                         </div>
                         <div className="mobile-item-actions">
                           <Button
                             size="small"
+                            type="tertiary"
                             theme="borderless"
                             onClick={() => void api.trashRestore(item.id).then(() => Promise.all([loadTrash(), loadFiles()]))}
                           >
@@ -618,9 +751,11 @@ export default function WebPortal() {
                   <h2>上传与操作日志</h2>
                   <p>记录最近 200 条上传、删除、登录等操作。</p>
                 </div>
-                <Button size="small" onClick={() => void loadAudit()}>刷新</Button>
+                <Button size="small" type="tertiary" onClick={() => void loadAudit()}>刷新</Button>
               </div>
-              {isMobile ? (
+              {loading ? (
+                <ListSkeleton rows={4} mobile={isMobile} />
+              ) : isMobile ? (
                 <div className="mobile-list">
                   {audit.map((item) => (
                     <div className="mobile-item" key={item.id}>
@@ -650,42 +785,22 @@ export default function WebPortal() {
         </div>
       </div>
 
-      <footer className="portal-status">
-        <span>http://{window.location.host || '127.0.0.1:8109'}/</span>
-        <span>当前目录：/{path || '共享区'}</span>
-        <span>{entries.length} 个条目</span>
-        <span>匿名上传：{info?.anonymousUpload ? '允许' : '关闭'}</span>
-        <span>已用 {formatBytes(info?.usedBytes ?? 0)} / 剩余 {formatBytes(info?.freeBytes ?? 0)}</span>
-      </footer>
+      <StatusFooter
+        url={`http://${window.location.host || '127.0.0.1:8109'}/`}
+        areaLabel={areaLabel}
+        path={path}
+        entries={entries.length}
+        info={info}
+      />
 
-      <Modal
-        title={me.needSetup ? '初始化管理员密码' : '管理员登录'}
-        visible={loginVisible}
-        okText={me.needSetup ? '设置并登录' : '登录'}
-        cancelText="取消"
-        onOk={() => void doLogin()}
-        onCancel={() => setLoginVisible(false)}
-      >
-        <div className="settings-row">
-          <span className="settings-label">密码</span>
-          <div className="settings-control">
-            <Input type="password" value={password} onChange={(value) => setPassword(String(value))} placeholder="请输入管理员密码" />
-          </div>
-        </div>
-        {me.needSetup ? (
-          <div className="settings-row">
-            <span className="settings-label">确认密码</span>
-            <div className="settings-control">
-              <Input type="password" value={confirmPassword} onChange={(value) => setConfirmPassword(String(value))} placeholder="再次输入密码" />
-            </div>
-          </div>
-        ) : null}
-        <p className="settings-hint">
-          {me.needSetup
-            ? '首次使用请在本机通过 127.0.0.1 打开本页设置管理员密码，长度 8–128 个字符；设置后所有设备共用该密码，连续输错 5 次会锁定 5 分钟。'
-            : '密码仅保存在运行服务的电脑上；忘记密码可在服务端配置目录删除 auth.json 后重新初始化。'}
-        </p>
-      </Modal>
+      <AuthModals
+        loginVisible={loginVisible}
+        registerVisible={registerVisible}
+        needSetup={me.needSetup}
+        onLoginVisibleChange={setLoginVisible}
+        onRegisterVisibleChange={setRegisterVisible}
+        onAuthed={() => void handleAuthed()}
+      />
 
       <Modal
         title={prompt ? promptTitle[prompt] : ''}
@@ -731,7 +846,7 @@ export default function WebPortal() {
                 size="small"
                 onClick={() => {
                   if (getDataMode() === 'mock') notify.info('演示模式下下载需连接文件服务')
-                  else if (preview) window.location.href = api.downloadUrl(preview.path)
+                  else if (preview) window.location.href = api.downloadUrl(preview.path, fileArea)
                 }}
               >
                 下载文件

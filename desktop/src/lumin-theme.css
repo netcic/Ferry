@@ -1,0 +1,1042 @@
+/* ===========================================================================
+   Lumin Design System · 萤火虫（Lumin）前端 UI 标准体系
+   ---------------------------------------------------------------------------
+   以萤火虫光点 / 夜空 / 暖黄与深蓝对比为视觉隐喻：
+   主色 Lumin Yellow #FFC53D · 基底 Lumin Deep Blue #1A1F36 ·
+   高光 Lumin Glow #FFE58F · 光晕 rgba(255,197,61,.35)
+
+   本文件在 styles.css 之后加载，用「语义令牌 + 高特异性覆盖」替换旧皮肤
+   （天空蓝白科技 / 极简冷灰），不改动任何布局规则。
+
+   目录：
+   1. 设计令牌（亮色 / 暗色）
+   2. Semi Design 令牌同步
+   3. 基础面 / 标题栏 / 卡片
+   4. 协议卡 / 面板 / 瓦片 / 徽标 / 胶囊
+   5. 按钮 / 输入框 / 开关 / 单选 / 滚动条
+   6. 侧栏 / 滑动指示器 / 门户头部
+   7. 表格 / 标签 / 进度 / 二维码 / Toast
+   8. 光晕与动效 / 可访问性 / 响应式
+   =========================================================================== */
+
+/* ---- 1. 设计令牌 ---------------------------------------------------------- */
+
+:root {
+  /* 品牌色 */
+  --lumin-yellow: #ffc53d;
+  --lumin-deep: #1a1f36;
+  --lumin-glow: #ffe58f;
+  --lumin-glow-rgb: 255, 197, 61;
+
+  /* 辅助语义色 */
+  --lumin-success: #52c41a;
+  --lumin-warning: #faad14;
+  --lumin-error: #ff4d4f;
+  --lumin-info: #1890ff;
+
+  /* 字体 */
+  --lumin-font: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', 'Microsoft YaHei UI', sans-serif;
+  --lumin-code-font: 'Cascadia Mono', 'JetBrains Mono', Consolas, 'Courier New', monospace;
+
+  /* 间距（4px 基准） */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  /* 圆角 */
+  --lumin-radius-sm: 4px;
+  --lumin-radius-md: 8px;
+  --lumin-radius-lg: 12px;
+  --lumin-radius-xl: 20px;
+  --lumin-radius-full: 999px;
+
+  /* 阴影 / 光晕 */
+  --lumin-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --lumin-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --lumin-shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
+  --lumin-shadow-glow: 0 0 24px rgba(var(--lumin-glow-rgb), 0.35);
+
+  /* 动效 */
+  --lumin-ease-out: ease-out;
+  --lumin-ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --lumin-t-fast: 150ms;
+  --lumin-t-base: 200ms;
+  --lumin-t-slow: 300ms;
+
+  /* 层级 */
+  --z-content: 10;
+  --z-hover: 100;
+  --z-dropdown: 1000;
+  --z-modal: 2000;
+  --z-toast: 3000;
+}
+
+/* 亮色（默认） */
+:root,
+body,
+body[theme-mode='light'],
+body[theme-mode='dark'] {
+  --lumin-canvas: #f7f8fa;
+  --lumin-surface: #ffffff;
+  --lumin-surface-soft: #fffdf5;
+  --lumin-ink: #1f2937;
+  --lumin-ink-soft: #4b5563;
+  --lumin-ink-muted: #9ca3af;
+  --lumin-line: #e8eaed;
+  --lumin-line-soft: #f0f1f4;
+  --lumin-primary: #ffc53d;
+  --lumin-primary-hover: #f5b71f;
+  --lumin-primary-active: #e0a400;
+  --lumin-primary-contrast: #1a1f36;
+  --lumin-primary-soft: rgba(255, 197, 61, 0.14);
+  --lumin-focus-ring: rgba(255, 197, 61, 0.24);
+  --lumin-success-ink: #237804;
+  --lumin-success-soft: rgba(82, 196, 26, 0.12);
+  --lumin-warning-soft: rgba(250, 173, 20, 0.14);
+  --lumin-error-soft: rgba(255, 77, 79, 0.12);
+  --lumin-info-soft: rgba(24, 144, 255, 0.12);
+  --lumin-tag-bg: rgba(255, 197, 61, 0.16);
+  --lumin-tag-ink: #8a5a00;
+  --lumin-nav-indicator: #ffc53d;
+  --lumin-nav-ink: #1a1f36;
+  --lumin-nav-ink-soft: #4b5563;
+  --lumin-shadow: var(--lumin-shadow-sm);
+  --lumin-shade-rgb: 16, 24, 40;
+}
+
+/* 暗色：深蓝夜空基底，主色更亮，光晕更明显（无纯黑） */
+body[theme-mode='dark'] {
+  --lumin-canvas: #12162a;
+  --lumin-surface: #1a1f36;
+  --lumin-surface-soft: #2a3150;
+  --lumin-ink: #f3f4f6;
+  --lumin-ink-soft: #c3c9d6;
+  --lumin-ink-muted: #9ca3af;
+  --lumin-line: #2a3150;
+  --lumin-line-soft: #232a45;
+  --lumin-primary: #ffd666;
+  --lumin-primary-hover: #ffe08a;
+  --lumin-primary-active: #f5c518;
+  --lumin-primary-contrast: #1a1f36;
+  --lumin-primary-soft: rgba(255, 214, 102, 0.16);
+  --lumin-focus-ring: rgba(255, 214, 102, 0.28);
+  --lumin-success-ink: #b7e89a;
+  --lumin-success-soft: rgba(82, 196, 26, 0.18);
+  --lumin-warning-soft: rgba(250, 173, 20, 0.2);
+  --lumin-error-soft: rgba(255, 77, 79, 0.18);
+  --lumin-info-soft: rgba(24, 144, 255, 0.18);
+  --lumin-tag-bg: rgba(255, 214, 102, 0.18);
+  --lumin-tag-ink: #ffe08a;
+  --lumin-nav-indicator: #ffd666;
+  --lumin-nav-ink: #f3f4f6;
+  --lumin-nav-ink-soft: #c3c9d6;
+  --lumin-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --lumin-shade-rgb: 0, 0, 0;
+}
+
+/* ---- 2. Semi Design 令牌同步 --------------------------------------------- */
+
+body,
+body[theme-mode='light'],
+body[theme-mode='dark'] {
+  --paper-bg: var(--lumin-canvas);
+  --paper-surface: var(--lumin-surface);
+  --paper-ink: var(--lumin-ink);
+  --paper-ink-soft: var(--lumin-ink-soft);
+  --paper-line: var(--lumin-line);
+  --paper-green: var(--lumin-primary);
+  --paper-green-hover: var(--lumin-primary-hover);
+  --paper-green-active: var(--lumin-primary-active);
+  --paper-green-soft: var(--lumin-primary-soft);
+  --paper-green-soft-hover: rgba(255, 197, 61, 0.2);
+  --paper-green-soft-active: rgba(255, 197, 61, 0.26);
+  --name-folder: #8a5a00;
+  --name-folder-soft: var(--lumin-primary-soft);
+  --paper-link: #8a5a00;
+  --paper-default: var(--lumin-surface-soft);
+  --paper-default-hover: rgba(255, 197, 61, 0.1);
+  --paper-default-active: rgba(255, 197, 61, 0.16);
+  --paper-secondary: var(--lumin-ink-soft);
+  --paper-secondary-soft: var(--lumin-line-soft);
+  --paper-shadow: var(--lumin-shadow);
+  --paper-stamp: var(--lumin-error);
+  --paper-moss-soft: var(--lumin-success-soft);
+  --paper-warn-soft: var(--lumin-warning-soft);
+
+  --ls-surface: var(--lumin-primary-soft);
+  --ls-surface-deep: rgba(255, 197, 61, 0.24);
+  --ls-sky: var(--lumin-primary);
+  --ls-sky-deep: #8a5a00;
+  --ls-white: var(--lumin-surface);
+  --ls-ink: var(--lumin-ink);
+  --ls-accent: var(--lumin-success);
+  --ls-danger: var(--lumin-error);
+
+  --glass-face: var(--lumin-surface);
+  --glass-face-strong: var(--lumin-surface-soft);
+  --glass-edge: var(--lumin-line);
+  --glass-edge-soft: var(--lumin-line-soft);
+  --glass-shadow: var(--lumin-shadow);
+  --glass-shadow-sm: var(--lumin-shadow-sm);
+  --glass-radius: var(--lumin-radius-md);
+  --side-indicator-tint: var(--lumin-primary);
+
+  --semi-color-bg-0: var(--lumin-canvas);
+  --semi-color-bg-1: var(--lumin-surface);
+  --semi-color-bg-2: var(--lumin-surface);
+  --semi-color-bg-3: var(--lumin-surface);
+  --semi-color-bg-4: var(--lumin-surface);
+  --semi-color-text-0: var(--lumin-ink);
+  --semi-color-text-1: var(--lumin-ink);
+  --semi-color-text-2: var(--lumin-ink-soft);
+  --semi-color-text-3: var(--lumin-ink-muted);
+  --semi-color-border: var(--lumin-line);
+  --semi-color-primary: var(--lumin-primary);
+  --semi-color-primary-hover: var(--lumin-primary-hover);
+  --semi-color-primary-active: var(--lumin-primary-active);
+  --semi-color-primary-light-default: var(--lumin-primary-soft);
+  --semi-color-primary-light-hover: rgba(255, 197, 61, 0.2);
+  --semi-color-primary-light-active: rgba(255, 197, 61, 0.26);
+  --semi-color-link: #8a5a00;
+  --semi-color-link-hover: var(--lumin-primary-active);
+  --semi-color-link-active: #8a5a00;
+  --semi-color-link-visited: #8a5a00;
+  --semi-color-default: var(--lumin-surface-soft);
+  --semi-color-default-hover: rgba(255, 197, 61, 0.1);
+  --semi-color-default-active: rgba(255, 197, 61, 0.16);
+  --semi-color-secondary: var(--lumin-ink-soft);
+  --semi-color-secondary-hover: var(--lumin-ink-soft);
+  --semi-color-secondary-active: var(--lumin-ink-soft);
+  --semi-color-secondary-light-default: var(--lumin-line-soft);
+  --semi-color-secondary-light-hover: var(--lumin-line-soft);
+  --semi-color-secondary-light-active: var(--lumin-line-soft);
+  --semi-color-success: var(--lumin-success);
+  --semi-color-success-hover: var(--lumin-success);
+  --semi-color-success-active: var(--lumin-success);
+  --semi-color-success-light-default: var(--lumin-success-soft);
+  --semi-color-fill-0: rgba(var(--lumin-shade-rgb), 0.05);
+  --semi-color-fill-1: rgba(var(--lumin-shade-rgb), 0.08);
+  --semi-color-fill-2: rgba(var(--lumin-shade-rgb), 0.12);
+  --semi-shadow-elevated: var(--lumin-shadow-md);
+  --semi-border-radius-small: var(--lumin-radius-sm);
+  --semi-border-radius-medium: var(--lumin-radius-md);
+  --semi-border-radius-large: var(--lumin-radius-lg);
+  --card-radius: var(--lumin-radius-lg);
+  --card-pad: var(--sp-5);
+  --btn-primary-bg: var(--lumin-primary);
+  --btn-primary-hover: var(--lumin-primary-hover);
+  --btn-primary-active: var(--lumin-primary-active);
+  --btn-on-primary: var(--lumin-primary-contrast);
+}
+
+body[theme-mode='dark'] {
+  --name-folder: #ffd666;
+  --paper-link: #ffd666;
+  --ls-sky-deep: #ffd666;
+  --semi-color-link: #ffd666;
+  --semi-color-link-hover: #ffe08a;
+  --semi-color-link-active: #ffd666;
+  --semi-color-link-visited: #ffd666;
+}
+
+/* ---- 3. 基础面 / 标题栏 / 卡片 -------------------------------------------- */
+
+html,
+body {
+  font-family: var(--lumin-font);
+  color: var(--lumin-ink);
+}
+
+body,
+body[theme-mode='light'],
+body[theme-mode='dark'],
+.desktop,
+.portal {
+  background-color: var(--lumin-canvas);
+  background-image: none;
+}
+
+.titlebar {
+  height: 64px;
+  background: var(--lumin-surface);
+  border-bottom: 1px solid var(--lumin-line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--lumin-ink);
+}
+
+.brand-ver {
+  color: var(--lumin-ink-muted);
+}
+
+.desktop-scroll {
+  padding: var(--sp-3);
+  scrollbar-width: none;
+}
+
+.desktop-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.semi-card,
+.proto,
+.panel-m,
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-row {
+  border: 1px solid var(--lumin-line) !important;
+  border-radius: var(--lumin-radius-lg) !important;
+  box-shadow: var(--lumin-shadow) !important;
+  background-color: var(--lumin-surface);
+  transition: box-shadow var(--lumin-t-base) var(--lumin-ease-out),
+    transform var(--lumin-t-base) var(--lumin-ease-out),
+    border-color var(--lumin-t-base) var(--lumin-ease-out);
+}
+
+.proto:hover,
+.panel-m:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--lumin-shadow-md) !important;
+  border-color: var(--lumin-primary) !important;
+}
+
+/* ---- 4. 协议卡 / 面板 / 瓦片 / 徽标 / 胶囊 --------------------------------- */
+
+.proto,
+.panel-m {
+  padding: var(--sp-5);
+  gap: var(--sp-3);
+  background: var(--lumin-surface);
+  background-image: none;
+}
+
+.proto-top {
+  gap: var(--sp-2);
+}
+
+.proto-badge {
+  background: var(--lumin-primary-soft);
+  border: 1px solid var(--lumin-primary);
+  border-radius: var(--lumin-radius-sm);
+  color: #8a5a00;
+  font-family: var(--lumin-code-font);
+  font-size: 11px;
+}
+
+body[theme-mode='dark'] .proto-badge {
+  color: #ffd666;
+}
+
+.proto-name b,
+.panel-eyebrow {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--lumin-ink);
+}
+
+.panel-eyebrow {
+  font-family: var(--lumin-font);
+}
+
+.panel-eyebrow > span:first-child::before {
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background-color: var(--lumin-primary);
+  box-shadow: 0 0 8px rgba(var(--lumin-glow-rgb), 0.45);
+}
+
+.proto-desc,
+.metric-label,
+.addr-label,
+.rule-line .rl-k {
+  color: var(--lumin-ink-soft);
+}
+
+/* P1-1 服务设置：辅助文字提到正文色过 WCAG AA，标签加字重建层级 */
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-hint {
+  color: var(--lumin-ink) !important;
+}
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-label {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+/* P1-2 单位：与说明区分，13px/500 正文色 */
+.settings-unit {
+  flex: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lumin-ink);
+  white-space: nowrap;
+}
+
+.addr-label {
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.addr-text,
+.kv code,
+.ledger-line code,
+.qr-side code,
+.proto-badge,
+.m-status .mono {
+  font-family: var(--lumin-code-font);
+  color: var(--lumin-ink);
+}
+
+.addr-text {
+  font-size: 13px;
+}
+
+.proto-actions {
+  border-top: 1px solid var(--lumin-line);
+}
+
+.rule-line {
+  border-bottom-color: var(--lumin-line);
+}
+
+/* 卡片内白面瓦片：地址 / 规则 / 设置行 */
+.proto.solo-on > .addr,
+.ledger.solo-on > .addr,
+.policy.solo-on .rule-line,
+.card-grid-bottom.solo > section.settings-card.solo-on .settings-row {
+  background-color: var(--lumin-surface-soft);
+  background-image: none;
+  border: 1px solid var(--lumin-line);
+}
+
+/* 状态胶囊 */
+.pill {
+  background: var(--lumin-surface-soft);
+  border: 1px solid var(--lumin-line);
+  border-radius: var(--lumin-radius-full);
+  color: var(--lumin-ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pill.on {
+  background: var(--lumin-primary) !important;
+  border-color: var(--lumin-primary) !important;
+  color: var(--lumin-primary-contrast) !important;
+  box-shadow: 0 0 12px rgba(var(--lumin-glow-rgb), 0.3);
+}
+
+.pill.warn {
+  background: var(--lumin-error-soft) !important;
+  color: var(--lumin-error) !important;
+  border-color: var(--lumin-error) !important;
+}
+
+/* 成功态（HTTP/DAV/SMB）：Lumin Success 语义色，浅底深字保证对比度 */
+.proto-http .pill.on,
+.proto-dav .pill.on,
+.proto-smb .pill.on {
+  background: var(--lumin-success-soft) !important;
+  border-color: var(--lumin-success) !important;
+  color: var(--lumin-success-ink) !important;
+  box-shadow: none;
+}
+
+.m-dot.on {
+  background: var(--lumin-primary);
+  box-shadow: 0 0 0 2px var(--lumin-primary-soft), 0 0 8px rgba(var(--lumin-glow-rgb), 0.6);
+}
+
+.m-eyebrow {
+  color: var(--lumin-error);
+}
+
+/* ---- 5. 按钮 / 输入框 / 开关 / 单选 / 滚动条 ------------------------------- */
+
+/* Primary：品牌暖黄渐变，深蓝字 */
+.desktop .semi-button-primary,
+.portal-inner .semi-button-primary {
+  background: linear-gradient(135deg, var(--lumin-primary) 0%, var(--lumin-glow) 100%) !important;
+  border: 1px solid var(--lumin-primary) !important;
+  color: var(--lumin-primary-contrast) !important;
+  font-weight: 500;
+  border-radius: var(--lumin-radius-md) !important;
+  transition: box-shadow var(--lumin-t-fast) var(--lumin-ease-out),
+    transform var(--lumin-t-fast) var(--lumin-ease-out);
+}
+
+.desktop .semi-button-primary:hover,
+.portal-inner .semi-button-primary:hover {
+  background: linear-gradient(135deg, var(--lumin-primary-hover) 0%, var(--lumin-primary) 100%) !important;
+  border-color: var(--lumin-primary-hover) !important;
+  box-shadow: var(--lumin-shadow-glow) !important;
+}
+
+.desktop .semi-button-primary:active,
+.portal-inner .semi-button-primary:active {
+  background: var(--lumin-primary-active) !important;
+  border-color: var(--lumin-primary-active) !important;
+  box-shadow: none !important;
+}
+
+.desktop .semi-button-primary .semi-button-content,
+.portal-inner .semi-button-primary .semi-button-content {
+  color: var(--lumin-primary-contrast) !important;
+}
+
+/* 次级 / 文字 / 幽灵按钮：白面深字，hover 暖黄 */
+.desktop .semi-button-light:not(.semi-button-danger),
+.portal-inner .semi-button-light:not(.semi-button-danger),
+.desktop .semi-button-borderless:not(.semi-button-danger),
+.portal-inner .semi-button-borderless:not(.semi-button-danger),
+.desktop .semi-button-ghost:not(.semi-button-danger),
+.portal-inner .semi-button-ghost:not(.semi-button-danger) {
+  color: var(--lumin-ink) !important;
+  background-color: var(--lumin-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--lumin-line) !important;
+  border-radius: var(--lumin-radius-md) !important;
+  box-shadow: none !important;
+  font-weight: 500;
+}
+
+/* loading 中的 primary 按钮被 Semi 追加 semi-button-light，恢复暖黄主按钮渐变；
+   真正 disabled 时（busy 中）落回上面的白底弱化样式。 */
+.desktop .semi-button.semi-button-primary.semi-button-light:not([disabled]),
+.portal-inner .semi-button.semi-button-primary.semi-button-light:not([disabled]) {
+  background: linear-gradient(135deg, var(--lumin-primary) 0%, var(--lumin-glow) 100%) !important;
+  border-color: var(--lumin-primary) !important;
+  color: var(--lumin-primary-contrast) !important;
+}
+.desktop .semi-button.semi-button-primary.semi-button-light:not([disabled]):hover,
+.portal-inner .semi-button.semi-button-primary.semi-button-light:not([disabled]):hover {
+  background: linear-gradient(135deg, var(--lumin-primary-hover) 0%, var(--lumin-primary) 100%) !important;
+  border-color: var(--lumin-primary-hover) !important;
+  box-shadow: var(--lumin-shadow-glow) !important;
+}
+.desktop .semi-button.semi-button-primary.semi-button-light .semi-button-content,
+.portal-inner .semi-button.semi-button-primary.semi-button-light .semi-button-content {
+  color: var(--lumin-primary-contrast) !important;
+}
+
+.desktop .semi-button-light:not(.semi-button-danger):hover,
+.portal-inner .semi-button-light:not(.semi-button-danger):hover,
+.desktop .semi-button-borderless:not(.semi-button-danger):hover,
+.portal-inner .semi-button-borderless:not(.semi-button-danger):hover,
+.desktop .semi-button-ghost:not(.semi-button-danger):hover {
+  background-color: var(--lumin-primary-soft) !important;
+  border-color: var(--lumin-primary) !important;
+  color: var(--lumin-ink) !important;
+}
+
+.desktop .semi-button {
+  border-radius: var(--lumin-radius-md);
+  font-size: 13px;
+}
+
+.desktop .window-actions .semi-button,
+.desktop .window-actions .semi-button.window-action {
+  border-radius: 0 !important;
+}
+
+/* 标题栏窗口按钮：透明，关闭 hover 珊瑚红 */
+.desktop .window-actions .semi-button.window-action,
+.desktop .window-actions .semi-button.window-action::before,
+.desktop .window-actions .semi-button.window-action::after {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--lumin-ink-soft);
+}
+
+.desktop .window-actions .semi-button.window-action:hover {
+  background-color: rgba(var(--lumin-shade-rgb), 0.06) !important;
+}
+
+.desktop .window-actions .semi-button.window-action-close:hover {
+  background-color: rgba(255, 77, 79, 0.12) !important;
+  color: var(--lumin-error);
+}
+
+/* 输入框 / 数字框 / 下拉：40px 高，静态可见描边，focus 暖黄描边 + 外发光 */
+.desktop .semi-input-wrapper,
+.desktop .semi-input-number,
+.desktop .semi-select,
+.portal-search .semi-input-wrapper {
+  border-radius: var(--lumin-radius-md) !important;
+}
+
+/* 静态态边框：Semi 默认 transparent，近白卡片面上输入框边界消失。
+   补 --lumin-line 可见描边，让控件在浅/深两套主题下都能辨识。 */
+.desktop .semi-input-wrapper,
+.desktop .semi-input-number,
+.desktop .semi-select,
+.portal-search .semi-input-wrapper {
+  border: 1px solid var(--lumin-line) !important;
+}
+
+.portal-search .semi-input-wrapper,
+.desktop .semi-select {
+  height: 40px;
+  box-sizing: border-box;
+}
+
+/* 上下居中：Semi 默认 wrapper 32px，配合上面把 .semi-input 设为 40px 后
+   内部 input 比外层高 8px、边框包不住且文字偏位。让 wrapper 同为 40px，
+   flex 垂直居中，input 填满内容区，文字即上下居中。 */
+.desktop .semi-input-wrapper {
+  height: 40px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+}
+
+.desktop .semi-input-wrapper .semi-input {
+  height: 100%;
+}
+
+/* 下拉框前后灰底：Semi 默认 .semi-select 外层灰填充 rgba(16,24,40,.05)，
+   内部 .semi-select-selection 却是白底，两侧露出灰边。把外层也置为白底，
+   与选中区融为一体（箭头区透明自然透出白底）。
+   管理网卡选择框"后面灰色条"：Semi 默认 .semi-select 为 overflow:auto，
+   内部 selection 宽度溢出时会在箭头右侧画出一条原生滚动条（灰）。改为
+   hidden 让它像普通输入框一样裁掉溢出，灰条即消失。 */
+.desktop .semi-select {
+  background-color: var(--lumin-surface) !important;
+  overflow: hidden !important;
+}
+
+.desktop .semi-input,
+.desktop .semi-input-number,
+.desktop .semi-select-selection,
+.portal-search .semi-input {
+  background-color: var(--lumin-surface) !important;
+  color: var(--lumin-ink) !important;
+  border-radius: var(--lumin-radius-md) !important;
+  font-size: 14px;
+  height: 40px;
+}
+
+.desktop .semi-input:focus,
+.desktop .semi-input-wrapper:focus-within,
+.desktop .semi-input-number:focus-within,
+.desktop .semi-select:focus-within,
+.portal-search .semi-input-wrapper:focus-within {
+  border-color: var(--lumin-primary) !important;
+  box-shadow: 0 0 0 3px var(--lumin-focus-ring) !important;
+}
+
+.desktop .semi-input::placeholder,
+.portal-search .semi-input::placeholder {
+  color: var(--lumin-ink-muted);
+}
+
+/* Switch：开启态暖黄 */
+.desktop .semi-switch-checked {
+  background-color: var(--lumin-primary) !important;
+  border-color: var(--lumin-primary) !important;
+}
+
+.desktop .semi-switch-checked .semi-switch-knob {
+  background-color: #ffffff !important;
+}
+
+/* Radio 按钮组 */
+.desktop .semi-radio-group .semi-button {
+  border-radius: var(--lumin-radius-md) !important;
+}
+
+.desktop .semi-radio-group .semi-button.semi-button-primary {
+  background: var(--lumin-primary) !important;
+  color: var(--lumin-primary-contrast) !important;
+}
+
+/* 滚动条（门户与弹层） */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(var(--lumin-shade-rgb), 0.18);
+  border-radius: var(--lumin-radius-full);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---- 6. 侧栏 / 滑动指示器 / 门户头部 -------------------------------------- */
+
+.sidebar {
+  background-color: var(--lumin-surface);
+  border-right: 1px solid var(--lumin-line);
+}
+
+/* 侧栏滑动指示器：暖黄主色 + 光晕 */
+.side-indicator {
+  background: linear-gradient(135deg, var(--lumin-primary) 0%, var(--lumin-glow) 100%);
+  border: 1px solid var(--lumin-primary);
+  box-shadow: 0 0 16px rgba(var(--lumin-glow-rgb), 0.3);
+  border-radius: var(--lumin-radius-md);
+}
+
+.side-btn {
+  color: var(--lumin-ink-soft);
+  font-size: 14px;
+  border-radius: var(--lumin-radius-md);
+}
+
+.side-btn:hover {
+  background-color: var(--lumin-primary-soft);
+  color: var(--lumin-ink);
+}
+
+.side-btn.on {
+  background-color: transparent !important;
+  color: var(--lumin-nav-ink) !important;
+  font-weight: 600;
+}
+
+.side-btn.on .side-ico {
+  color: var(--lumin-nav-ink);
+}
+
+.side-ico {
+  color: #8a5a00;
+}
+
+body[theme-mode='dark'] .side-ico {
+  color: #ffd666;
+}
+
+.side-sep {
+  background: var(--lumin-line);
+}
+
+.portal-header,
+.portal-status {
+  background-color: var(--lumin-surface);
+  border-color: var(--lumin-line);
+}
+
+.portal-header {
+  height: 64px;
+}
+
+.portal-body {
+  background-color: var(--lumin-canvas);
+}
+
+/* ---- 7. 表格 / 标签 / 进度 / 二维码 / Toast -------------------------------- */
+
+/* 表格：表头浅灰，行高48，hover 暖黄微光，选中行左侧 3px 主色
+   注：color 需 !important + 高特异性，否则被 Semi 默认 #4B5563 覆盖 */
+.portal-inner .semi-table .semi-table-thead > tr > th.semi-table-row-head,
+.portal-inner .semi-table thead th,
+.portal-inner .semi-table-header {
+  background-color: var(--lumin-canvas) !important;
+  color: var(--lumin-ink) !important;
+  font-weight: 600;
+}
+
+/* 复选框：Semi 默认无边框，补暖黄令牌边框 + 选中态 */
+.portal-inner .semi-checkbox .semi-checkbox-inner,
+.desktop .semi-checkbox .semi-checkbox-inner {
+  border: 1px solid var(--lumin-line) !important;
+  border-radius: var(--lumin-radius-sm) !important;
+  background-color: var(--lumin-surface) !important;
+}
+.portal-inner .semi-checkbox.semi-checkbox-checked .semi-checkbox-inner,
+.portal-inner .semi-checkbox.semi-checkbox-indeterminate .semi-checkbox-inner,
+.desktop .semi-checkbox.semi-checkbox-checked .semi-checkbox-inner {
+  background-color: var(--lumin-primary) !important;
+  border-color: var(--lumin-primary) !important;
+}
+.portal-inner .semi-checkbox.semi-checkbox-checked .semi-checkbox-inner svg,
+.portal-inner .semi-checkbox.semi-checkbox-indeterminate .semi-checkbox-inner svg,
+.desktop .semi-checkbox.semi-checkbox-checked .semi-checkbox-inner svg {
+  color: var(--lumin-primary-contrast) !important;
+}
+
+.portal-inner .semi-table tbody td {
+  height: 44px;
+  padding: 6px 12px;
+  color: var(--lumin-ink);
+}
+
+.portal-inner .semi-table tbody tr:hover td {
+  background-color: var(--lumin-surface-soft) !important;
+}
+
+.portal-inner .semi-table tbody tr.semi-table-row-selected td {
+  background-color: var(--lumin-primary-soft) !important;
+}
+
+.portal-inner .semi-table tbody tr.semi-table-row-selected td:first-child {
+  box-shadow: inset 3px 0 0 0 var(--lumin-primary);
+}
+
+/* P1-1 首列复选框居中、操作列右对齐；P1-4 复选框热区 24×24 */
+.portal-inner .semi-table thead th:first-child,
+.portal-inner .semi-table tbody td:first-child {
+  text-align: center;
+}
+.portal-inner .semi-table .semi-checkbox {
+  min-width: 24px;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.file-row-actions {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+/* 标签 */
+body .semi-tag-blue-light {
+  background-color: var(--lumin-primary-soft);
+  color: #8a5a00;
+}
+body .semi-tag-cyan-light,
+body .semi-tag-green-light {
+  background-color: var(--lumin-success-soft);
+  color: #237804;
+}
+body .semi-tag-violet-light,
+body .semi-tag-grey-light {
+  background-color: rgba(var(--lumin-shade-rgb), 0.08);
+  color: var(--lumin-ink-soft);
+}
+body .semi-tag-red-light {
+  background-color: var(--lumin-error-soft);
+  color: var(--lumin-error);
+}
+body[theme-mode='dark'] .semi-tag-blue-light {
+  color: #ffd666;
+}
+body[theme-mode='dark'] .semi-tag-cyan-light,
+body[theme-mode='dark'] .semi-tag-green-light {
+  color: #95de64;
+}
+
+/* 文件夹 / 文件
+   P1-2：暖黄从内层 content 移到按钮本体，形成整体暖黄标签；
+   P1-3：name-cell 统一 inline-flex 垂直居中、min-height 28px。 */
+.portal-inner .name-cell,
+.portal-inner .name-cell .semi-button-content {
+  display: inline-flex;
+  align-items: center;
+}
+.portal-inner .name-cell {
+  min-height: 28px;
+}
+.portal-inner .name-cell.is-folder.semi-button {
+  color: #8a5a00 !important;
+  background: var(--lumin-primary-soft) !important;
+  border: 1px solid var(--lumin-primary) !important;
+  border-radius: var(--lumin-radius-md) !important;
+  padding: 0 12px;
+  font-weight: 600;
+}
+.portal-inner .name-cell.is-folder.semi-button:hover {
+  background: var(--lumin-primary-hover) !important;
+  color: var(--lumin-primary-contrast) !important;
+}
+.portal-inner .name-cell.is-folder .semi-button-content,
+.mobile-item-name.is-folder {
+  color: inherit;
+  background: transparent;
+}
+.portal-inner .name-cell.is-file,
+.mobile-item-name.is-file {
+  color: var(--lumin-ink);
+}
+body[theme-mode='dark'] .portal-inner .name-cell.is-folder.semi-button {
+  color: #ffd666 !important;
+}
+body[theme-mode='dark'] .mobile-item-name.is-folder {
+  color: #ffd666;
+}
+
+/* Web 页面文件名去除按钮外观（显示为纯文本，仍可点击预览）；目录名保留按钮样式 */
+.portal-inner .name-cell.is-file.semi-button-borderless:not(.semi-button-danger),
+.portal-inner .name-cell.is-file.semi-button-borderless:not(.semi-button-danger):hover,
+.portal-inner .name-cell.is-file.semi-button-borderless:not(.semi-button-danger):focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 8px !important;
+  min-height: 28px !important;
+  height: auto !important;
+  color: var(--lumin-ink) !important;
+}
+
+.portal-inner .name-cell.is-file .semi-button-content {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.file-icon {
+  color: #8a5a00;
+  background: var(--lumin-primary-soft);
+}
+body[theme-mode='dark'] .file-icon {
+  color: #ffd666;
+}
+
+/* 进度条：暖黄轨道 / 品牌渐变填充 */
+.ledger-bar {
+  background: var(--lumin-line-soft);
+  border-radius: var(--lumin-radius-full);
+}
+
+.ledger-bar i {
+  background: linear-gradient(90deg, var(--lumin-primary) 0%, var(--lumin-glow) 100%);
+  border-radius: var(--lumin-radius-full);
+}
+
+.ledger-nums b {
+  color: var(--lumin-ink);
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+/* 二维码 */
+.qr-wrap img,
+.qr-box img {
+  background: #ffffff;
+  border: 1px solid var(--lumin-line);
+  border-radius: var(--lumin-radius-md);
+  box-shadow: var(--lumin-shadow-sm);
+}
+
+.qr-empty-h,
+.qr-empty {
+  background: var(--lumin-surface-soft);
+  border-color: var(--lumin-line);
+  color: var(--lumin-ink-muted);
+}
+
+/* Toast 顶部居中 + 光晕 */
+.semi-toast,
+.semi-toast-wrapper,
+.semi-toast-container {
+  top: var(--sp-5) !important;
+}
+
+.semi-toast .semi-toast-content,
+.semi-toast-content-wrapper {
+  border-radius: var(--lumin-radius-md) !important;
+  box-shadow: var(--lumin-shadow-md) !important;
+}
+
+/* 弹窗：圆角 20 + 深蓝半透明遮罩 */
+.semi-modal,
+.semi-side-sheet {
+  border-radius: var(--lumin-radius-xl) !important;
+  border: 1px solid var(--lumin-line);
+  background-color: var(--lumin-surface);
+}
+
+.semi-modal-mask {
+  background-color: rgba(26, 31, 54, 0.45) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* ---- 8. 光晕与动效 / 可访问性 / 响应式 ------------------------------------ */
+
+/* 焦点可见：2px 暖黄描边 + 2px 偏移 */
+.desktop :focus-visible,
+.portal :focus-visible {
+  outline: 2px solid var(--lumin-primary) !important;
+  outline-offset: 2px !important;
+}
+
+/* 加载光点动画 */
+@keyframes lumin-firefly {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+    box-shadow: 0 0 12px rgba(var(--lumin-glow-rgb), 0.7);
+  }
+}
+
+.lumin-firefly {
+  animation: lumin-firefly 1.2s linear infinite;
+}
+
+/* 尊重系统"减弱动态效果" */
+@media (prefers-reduced-motion: reduce) {
+  .proto,
+  .panel-m,
+  .semi-card,
+  .side-indicator,
+  .desktop .semi-button-primary,
+  .lumin-firefly {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .proto:hover,
+  .panel-m:hover {
+    box-shadow: var(--lumin-shadow) !important;
+  }
+}
+
+/* ---- P2-2 字体栈统一：Semi 组件继承 Lumin 全局字体 -------------------- */
+.portal .semi-table,
+.portal .semi-table-wrapper,
+.portal .semi-tag,
+.portal .semi-input,
+.portal .semi-input-wrapper input,
+.portal .semi-button,
+.desktop .semi-table,
+.desktop .semi-tag,
+.desktop .semi-input,
+.desktop .semi-button {
+  font-family: var(--lumin-font);
+}
+
+.portal .semi-table code,
+.portal .semi-table .addr-text,
+.desktop .semi-table code {
+  font-family: var(--lumin-code-font);
+}
+
+@media (max-width: 900px) {
+  .card-grid,
+  .card-grid-bottom,
+  .policy-grid {
+    grid-template-columns: 1fr;
+  }
+  .card-grid > .semi-card,
+  .card-grid-bottom > .semi-card,
+  .card-grid-bottom > .semi-card:first-child,
+  .card-grid.solo > section,
+  .card-grid-bottom.solo > section {
+    grid-column: auto;
+  }
+}

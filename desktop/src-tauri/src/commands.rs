@@ -2,10 +2,10 @@
 
 use std::time::Duration;
 
-use ferry_server::network;
-use ferry_server::settings::Settings;
-use ferry_server::storage::StorageService;
-use ferry_server::{ServerHost, SmbHost};
+use lumin_server::network;
+use lumin_server::settings::Settings;
+use lumin_server::storage::StorageService;
+use lumin_server::{ServerHost, SmbHost};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 
@@ -76,7 +76,7 @@ fn build_status(state: &DesktopState, runtime: &Runtime) -> ServiceStatus {
             .into_iter()
             .map(|address| format!("http://{address}:{port}"))
             .collect(),
-        version: ferry_server::server::VERSION.to_string(),
+        version: lumin_server::server::VERSION.to_string(),
         server_error: runtime.server_error.clone(),
         smb_running,
         smb_port,
@@ -136,7 +136,8 @@ async fn ensure_smb(state: &DesktopState, runtime: &mut Runtime) -> Result<(), S
     stop_smb(runtime).await;
 
     match SmbHost::start(
-        settings.share_root_path(),
+        // SMB 仅共享公共区，避免匿名挂载泄露用户私有区。
+        settings.public_root_path(),
         settings.smb_share_name.clone(),
         settings.smb_port,
     )
@@ -285,6 +286,8 @@ pub async fn storage_stats(state: State<'_, DesktopState>) -> Result<serde_json:
     Ok(serde_json::json!({
         "usedBytes": stats.used_bytes,
         "freeBytes": stats.free_bytes,
+        "totalBytes": stats.total_bytes,
+        "diskUsedBytes": stats.disk_used_bytes,
         "storageRoot": settings.storage_root,
         "publicRoot": settings.public_root_path().to_string_lossy(),
         "shareRoot": settings.share_root_path().to_string_lossy(),
@@ -298,7 +301,7 @@ pub fn qr_code(state: State<'_, DesktopState>, url: Option<String>) -> Result<St
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| format!("http://127.0.0.1:{}", settings.port));
-    ferry_server::qr::data_url(&target)
+    lumin_server::qr::data_url(&target)
 }
 
 #[tauri::command]
@@ -313,6 +316,18 @@ pub fn open_path(path: String) -> Result<(), String> {
         return Err("路径不能为空".to_string());
     }
     open_target(&path)
+}
+
+/// 弹出系统目录选择对话框，返回所选目录路径；取消返回 None。
+#[tauri::command]
+pub fn pick_folder(start_dir: Option<String>) -> Option<String> {
+    let mut dialog = rfd::FileDialog::new().set_title("选择存储目录");
+    if let Some(dir) = start_dir {
+        if std::path::Path::new(&dir).is_dir() {
+            dialog = dialog.set_directory(&dir);
+        }
+    }
+    dialog.pick_folder().map(|p| p.display().to_string())
 }
 
 fn open_target(path: &str) -> Result<(), String> {

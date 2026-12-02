@@ -18,8 +18,14 @@ export interface ServiceStatus {
 }
 
 export interface StorageStats {
+  /** 共享目录（存储根）使用容量 */
   usedBytes: number
+  /** 磁盘可用容量 */
   freeBytes: number
+  /** 磁盘总容量 */
+  totalBytes: number
+  /** 磁盘实际使用容量 */
+  diskUsedBytes: number
   storageRoot: string
   publicRoot: string
   shareRoot: string
@@ -43,6 +49,8 @@ export interface Settings {
   smbEnabled: boolean
   smbPort: number
   smbShareName: string
+  allowRegistration: boolean
+  privateFolder: string
   theme: ThemeMode
   startWithWindows: boolean
   minimizeToTray: boolean
@@ -66,6 +74,10 @@ export interface TrashItem {
   path: string
   size: number
   deletedAt: string
+  /** 删除者：'admin' 或用户名（旧数据回填 admin）。 */
+  owner: string
+  /** 来源区域：'public' | 'private'。 */
+  area?: string
 }
 
 export interface AuditItem {
@@ -87,6 +99,21 @@ export interface AuthMe {
   authenticated: boolean
   needSetup: boolean
   csrf?: string
+  /** 会话主体：'admin' 或用户名。 */
+  principal?: string
+  role?: 'admin' | 'user'
+  /** 与 principal 相同，语义化字段。 */
+  username?: string
+  /** 服务端是否开放自助注册（开关每请求热读）。 */
+  allowRegistration?: boolean
+}
+
+/** 用户管理列表条目（/api/users 返回，camelCase）。 */
+export interface UserSummary {
+  username: string
+  enabled: boolean
+  createdAt: string
+  updatedAt: string
 }
 
 export interface SystemInfo {

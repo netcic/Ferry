@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use ferry_server::settings::{Settings, SettingsService};
-use ferry_server::{ServerHost, SmbHost};
+use lumin_server::settings::{Settings, SettingsService};
+use lumin_server::{ServerHost, SmbHost};
 use tokio::sync::Mutex as AsyncMutex;
 
 #[derive(Default)]

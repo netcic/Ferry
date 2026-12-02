@@ -1,7 +1,7 @@
 [package]
-name = "ferry-desktop"
-version = "0.2.3"
-description = "Ferry desktop shell (Tauri 2, in-process Rust services)"
+name = "lumin-desktop"
+version = "0.2.9"
+description = "Lumin desktop shell (Tauri 2, in-process Rust services)"
 edition = "2021"
 
 [build-dependencies]
@@ -14,8 +14,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
 tokio-util = "0.7"
+rfd = "0.15"
 chrono = { version = "0.4", features = ["serde"] }
-ferry-server = { path = "../ferry-server" }
+lumin-server = { path = "../lumin-server" }
 
 [features]
 # 打包用：启用内嵌资源协议，否则 Tauri 会按 dev 模式加载 devUrl
